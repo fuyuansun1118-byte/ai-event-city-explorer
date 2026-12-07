@@ -1,0 +1,24 @@
+# First version scope
+
+Status: scope agreed as implementation starting point, not a completed application.
+
+- City: New York, United States; local timezone America/New_York.
+- One date per request. Inputs: date, interests/free-text preferences, available hours, per-person ticket budget in USD, excluded event IDs.
+- Outputs planned: real event shortlist, non-conflicting itinerary, explanations, source links, missing-data labels, and revision after preference changes.
+- Data: Ticketmaster Discovery API only; coverage is not all city activities.
+- LLM: OpenAI Responses API initially; model configurable in OPENAI_MODEL.
+- Hard constraints belong in Python. LLM recommendations must reference eligible source IDs and pass validation.
+- Missing prices: exclude from strict-budget plans unless explicitly included; never claim confirmed total costs from indicative ranges.
+- Missing end times: label estimated durations. Missing or uncertain start times: exclude from scheduled plans.
+- Configurable transfer buffer; no claim of live travel time, hotel/restaurant planning, booking or ticket purchasing.
+- Before finalization, recheck source listing information; details may change.
+
+## Acceptance criteria for later application
+1. Complete input -> real search -> eligible events -> valid itinerary -> revision flow.
+2. No invented event IDs, dates, prices or links.
+3. Explain empty results and unverified costs.
+4. Docker-hosted FastAPI callable on another computer.
+5. Real recorded comparison on approximately 20 scenarios; final report and presentation.
+
+## Current implementation boundary
+Only /health, safe /config/status, local API probes, setup scripts and UI shell exist. /events and /plan are intentionally not implemented yet. No live-provider or Docker verification is claimed until recorded.

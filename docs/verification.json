@@ -1,0 +1,18 @@
+{
+  "health_http_status": 200,
+  "health": {
+    "status": "ok",
+    "stage": "scaffold",
+    "city": "New York",
+    "timezone": "America/New_York",
+    "live_apis_verified": false
+  },
+  "streamlit_app_test": "passed; disabled planning control and real backend connection checked",
+  "unit_tests": "7 passed; 2 dependency deprecation warnings",
+  "api_credentials": {
+    "ticketmaster_configured": false,
+    "openai_configured": false
+  },
+  "live_provider_checks": "not run: user credentials required",
+  "docker": "definitions supplied; not executed"
+}
