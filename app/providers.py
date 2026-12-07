@@ -56,3 +56,43 @@ def probe_openai(client):
     if data.get('status') != 'completed' or not text.strip():
         raise ProviderError('No completed text reply was returned; model connectivity remains unverified.')
     return {'authenticated': True, 'model': data.get('model'), 'reply': text}
+
+
+def probe_predicthq(client):
+    """Check one upcoming NYC query, not the account's entire subscription."""
+    from zoneinfo import ZoneInfo
+    if not configured('PREDICTHQ_API_TOKEN'):
+        raise ProviderError('PREDICTHQ_API_TOKEN is not configured.')
+    local_today = datetime.now(ZoneInfo('America/New_York')).date()
+    end_date = local_today + timedelta(days=30)
+    data = _send(client, 'GET', 'https://api.predicthq.com/v1/events/',
+        headers={'Authorization': 'Bearer ' + os.environ['PREDICTHQ_API_TOKEN'],
+                 'Accept': 'application/json'},
+        params={'within': '30km@40.7128,-74.0060', 'country': 'US',
+                'start.gte': local_today.isoformat(), 'start.lt': end_date.isoformat(),
+                'start.tz': 'America/New_York', 'state': 'active',
+                'category': 'concerts,festivals,performing-arts,sports,community,expos,conferences',
+                'sort': 'start', 'limit': 3})
+    if not isinstance(data, dict) or not isinstance(data.get('results'), list):
+        raise ProviderError('Unexpected PredictHQ response; event access remains unverified.')
+    events = []
+    for row in data['results']:
+        if not isinstance(row, dict) or not all(row.get(k) for k in ('id', 'title', 'start')):
+            continue
+        try:
+            start = datetime.fromisoformat(row['start'].replace('Z', '+00:00'))
+            if start.tzinfo is None: continue
+            day = start.astimezone(ZoneInfo('America/New_York')).date()
+        except (ValueError, TypeError):
+            continue
+        if not local_today <= day < end_date: continue
+        events.append({k: row.get(k) for k in ('id','title','category','start','end','timezone')})
+    result = {'authenticated': True, 'event_found': bool(events),
+              'query': {'region': '30 km around New York City', 'from': local_today.isoformat(),
+                        'until_exclusive': end_date.isoformat(), 'timezone': 'America/New_York'},
+              'sample_events': events, 'ticket_prices': 'not verified or supplied by this probe'}
+    if not events:
+        result['note'] = ('Request succeeded but no usable upcoming NYC events were returned. '
+                          'This may reflect no matches or subscription/trial coverage; '
+                          'it does not prove New York event access. Check your PredictHQ plan settings.')
+    return result

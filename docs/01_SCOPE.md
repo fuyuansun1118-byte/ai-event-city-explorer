@@ -5,7 +5,7 @@ Status: scope agreed as implementation starting point, not a completed applicati
 - City: New York, United States; local timezone America/New_York.
 - One date per request. Inputs: date, interests/free-text preferences, available hours, per-person ticket budget in USD, excluded event IDs.
 - Outputs planned: real event shortlist, non-conflicting itinerary, explanations, source links, missing-data labels, and revision after preference changes.
-- Data: Ticketmaster Discovery API only; coverage is not all city activities.
+- Data: PredictHQ is the current primary candidate, pending real-token verification; Ticketmaster is an optional fallback awaiting account approval. Coverage and required source links/prices must be verified before the final data-source decision. Update the proposal when that decision is confirmed.
 - LLM: OpenAI Responses API initially; model configurable in OPENAI_MODEL.
 - Hard constraints belong in Python. LLM recommendations must reference eligible source IDs and pass validation.
 - Missing prices: exclude from strict-budget plans unless explicitly included; never claim confirmed total costs from indicative ranges.

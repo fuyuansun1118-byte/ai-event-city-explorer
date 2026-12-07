@@ -14,6 +14,8 @@ def configured(name: str) -> bool:
 
 def credential_status() -> dict:
     return {
+        'predicthq_configured': configured('PREDICTHQ_API_TOKEN'),
+        'event_provider': os.getenv('EVENT_PROVIDER', 'predicthq'),
         'ticketmaster_configured': configured('TICKETMASTER_API_KEY'),
         'openai_configured': configured('OPENAI_API_KEY'),
         'openai_model_configured': configured('OPENAI_MODEL'),

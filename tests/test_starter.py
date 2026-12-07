@@ -11,7 +11,7 @@ from app.providers import probe_ticketmaster, probe_openai, ProviderError
 
 @pytest.fixture(autouse=True)
 def clean_keys(monkeypatch):
-    for key in ['TICKETMASTER_API_KEY', 'OPENAI_API_KEY', 'OPENAI_MODEL']:
+    for key in ['TICKETMASTER_API_KEY', 'OPENAI_API_KEY', 'OPENAI_MODEL', 'PREDICTHQ_API_TOKEN', 'EVENT_PROVIDER']:
         monkeypatch.delenv(key, raising=False)
 
 
@@ -87,8 +87,39 @@ def test_hidden_setup_writes_parseable_private_env(tmp_path,monkeypatch):
     target=sandbox/source.name;target.write_text(source.read_text())
     values=iter(['fixture-ticketmaster-123','sk-fixture-openai-123'])
     monkeypatch.setattr(getpass,'getpass',lambda prompt:next(values))
+    monkeypatch.setattr('sys.argv', ['configure_keys.py','--provider','ticketmaster'])
     runpy.run_path(str(target))
     env=tmp_path/'.env';config=dotenv_values(env)
     assert config['TICKETMASTER_API_KEY']=='fixture-ticketmaster-123'
     assert config['OPENAI_API_KEY']=='sk-fixture-openai-123'
     assert env.stat().st_mode & 0o777 == 0o600
+
+
+def test_predicthq_probe_validates_region_dates_and_keeps_token_out(monkeypatch):
+    from datetime import datetime,timezone
+    from app.providers import probe_predicthq
+    secret='synthetic-phq-token'
+    monkeypatch.setenv('PREDICTHQ_API_TOKEN',secret)
+    def handler(request):
+        assert request.url.host=='api.predicthq.com'
+        assert request.headers['Authorization']=='Bearer '+secret
+        assert secret not in str(request.url)
+        assert request.url.params['within']=='30km@40.7128,-74.0060'
+        assert request.url.params['start.tz']=='America/New_York'
+        assert request.url.params['limit']=='3'
+        return httpx.Response(200,json={'results':[{'id':'fixture-phq','title':'Synthetic concert fixture',
+            'category':'concerts','start':datetime.now(timezone.utc).isoformat()}]})
+    with httpx.Client(transport=httpx.MockTransport(handler)) as c:
+        result=probe_predicthq(c)
+    assert result['event_found'] is True
+    assert secret not in json.dumps(result)
+
+
+def test_predicthq_empty_or_historic_data_is_not_verified(monkeypatch):
+    from app.providers import probe_predicthq
+    monkeypatch.setenv('PREDICTHQ_API_TOKEN','synthetic-phq-token')
+    for rows in [[],[{'id':'old','title':'Historic fixture','start':'2019-01-01T12:00:00Z'}]]:
+        with httpx.Client(transport=httpx.MockTransport(lambda r:httpx.Response(200,json={'results':rows}))) as c:
+            result=probe_predicthq(c)
+            assert result['authenticated'] and not result['event_found']
+            assert 'coverage' in result['note']

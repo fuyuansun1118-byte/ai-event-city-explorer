@@ -8,11 +8,12 @@
     "live_apis_verified": false
   },
   "streamlit_app_test": "passed; disabled planning control and real backend connection checked",
-  "unit_tests": "7 passed; 2 dependency deprecation warnings",
+  "unit_tests": "9 passed; 2 dependency deprecation warnings",
   "api_credentials": {
     "ticketmaster_configured": false,
-    "openai_configured": false
+    "openai_configured": false,
+    "predicthq_configured": false
   },
-  "live_provider_checks": "not run: user credentials required",
+  "live_provider_checks": "not run: PredictHQ token and OpenAI key are not present in local configuration",
   "docker": "definitions supplied; not executed"
 }

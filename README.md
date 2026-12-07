@@ -16,7 +16,7 @@ https://github.com/fuyuansun1118-byte/ai-event-city-explorer
 
 ## Recorded local verification
 
-7 tests passed. FastAPI returned HTTP 200 from a running server. Streamlit AppTest rendered the UI and successfully called the real local backend. Evidence: `docs/verification.json`. No live provider checks or Docker execution have been completed.
+9 tests passed. FastAPI returned HTTP 200 from a running server. Streamlit AppTest rendered the UI and successfully called the real local backend. Evidence: `docs/verification.json`. No live provider checks or Docker execution have been completed.
 
 ## Local setup (Python 3.12)
 
@@ -48,7 +48,7 @@ python scripts/check_apis.py
 python scripts/check_apis.py --live
 ```
 
-Keep keys only in local `.env` or environment variables; never commit them. Blank `.env.example` is the shareable template. The default check makes no requests; `--live` makes a small real LLM call and a Ticketmaster call. Configuration presence alone does not prove provider access. API probes catch HTTP/network errors without printing credentials or credential-bearing URLs.
+Keep keys only in local `.env` or environment variables; never commit them. Blank `.env.example` is the shareable template. The default check makes no requests; `--live` makes a small real LLM call and a selected event-provider call. Configuration presence alone does not prove provider access. API probes catch HTTP/network errors without printing credentials or credential-bearing URLs.
 
 ## Tests
 
@@ -77,3 +77,18 @@ No live data, model replies, evaluation metrics or completed provider checks are
 - Ticketmaster Discovery: https://developer.ticketmaster.com/products-and-docs/apis/discovery-api/v2/
 - OpenAI Responses: https://developers.openai.com/api/reference/resources/responses/methods/create
 - API onboarding: https://developers.openai.com/api/docs/quickstart
+
+## PredictHQ token setup
+
+PredictHQ is now the default event-provider candidate; real access remains unverified until a valid local token is supplied. Ticketmaster remains available as a fallback while its approval is pending.
+
+Add `PREDICTHQ_API_TOKEN` to local `.env`, keeping `EVENT_PROVIDER=predicthq`, or use hidden terminal entry:
+
+```sh
+python scripts/configure_keys.py --provider predicthq
+python scripts/check_apis.py --provider predicthq --live --events-only
+```
+
+The last command calls only PredictHQ, so it does not require OpenAI credentials or send an LLM request. It queries one sample of active events within 30 km of New York City for the next 30 local-calendar days. Empty results or old examples do not pass the check. Successful access to this query does not guarantee other dates, categories or regions. No prices or ticket links are invented.
+
+PredictHQ documentation: https://docs.predicthq.com/api/events/search-events
