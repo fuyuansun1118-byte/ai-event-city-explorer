@@ -21,4 +21,5 @@ Status: scope agreed as implementation starting point, not a completed applicati
 5. Real recorded comparison on approximately 20 scenarios; final report and presentation.
 
 ## Current implementation boundary
-Only /health, safe /config/status, local API probes, setup scripts and UI shell exist. /events and /plan are intentionally not implemented yet. No live-provider or Docker verification is claimed until recorded.
+
+Real PredictHQ event search is implemented in GET /events and connected to the Streamlit page. One live query, backend error handling and cache repeat have been verified; see docs/verification.json. /health and /config/status remain available. Prices and original listing links may be absent. Itinerary generation, LLM interpretation, budget validation, revisions and evaluation remain future work. Docker definitions exist but were not executed for this milestone.

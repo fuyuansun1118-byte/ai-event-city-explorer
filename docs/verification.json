@@ -1,19 +1,19 @@
 {
-  "health_http_status": 200,
-  "health": {
-    "status": "ok",
-    "stage": "scaffold",
-    "city": "New York",
-    "timezone": "America/New_York",
-    "live_apis_verified": false
+  "checked_at_utc": "2026-12-09T19:47:23.522386+00:00",
+  "unit_tests": "25 passed; 2 dependency deprecation warnings",
+  "live_event_search": {
+    "provider": "PredictHQ",
+    "http_status": 200,
+    "date": "2026-12-10",
+    "returned_count": 20,
+    "upstream_total": 344,
+    "cached_repeat_passed": true,
+    "invalid_category_status": 422,
+    "region": "30 km around New York City",
+    "sample_query_only": true
   },
-  "streamlit_app_test": "passed; disabled planning control and real backend connection checked",
-  "unit_tests": "9 passed; 2 dependency deprecation warnings",
-  "api_credentials": {
-    "ticketmaster_configured": false,
-    "openai_configured": false,
-    "predicthq_configured": false
-  },
-  "live_provider_checks": "not run: PredictHQ token and OpenAI key are not present in local configuration",
-  "docker": "definitions supplied; not executed"
+  "streamlit": "AppTest searched against running FastAPI and displayed matching real provider data",
+  "openai": "not called in this milestone; last check failed with insufficient API credits",
+  "docker": "definitions supplied; not verified in this milestone",
+  "secrets_logged": false
 }
