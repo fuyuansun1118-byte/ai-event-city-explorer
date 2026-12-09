@@ -198,6 +198,10 @@ def test_each_selected_event_must_be_explained_once(api):
     ('Tickets at www.example.com', 'link'), ('Book via https://tickets.example/b', 'link'),
     ('Event b costs about $30.', 'price'), ('门票 30 美元', 'price'),
     ('b ends at 10:00 pm.', 'time'),          # 22:00 is only the planner's ESTIMATED end
+    ('Starts at 18:00, within your 80 USD budget.', 'price'),   # the budget is not a ticket price
+    ('Tickets cost $80.', 'price'),
+    ('The event is free.', 'price is unknown'), ('Fits your budget nicely.', 'price is unknown'),
+    ('这场演出免费。', 'price is unknown'), ('票价在预算内。', 'price is unknown'), ('A cheap night out.', 'price is unknown'),
     ('b 晚上10点结束', 'time'), ('b ends at 21:15', 'time'),
 ])
 def test_invented_links_prices_and_times_are_detected(text, problem):
@@ -205,8 +209,11 @@ def test_invented_links_prices_and_times_are_detected(text, problem):
     assert any(problem in p for p in problems), problems
 
 
-@pytest.mark.parametrize('text', ['Starts at 6 pm.', 'Starts at 18:00, within your 80 USD budget.',
-                                  'b 晚上8点开始', 'a 晚上7点半结束', 'The price is not listed.'])
+@pytest.mark.parametrize('text', ['Starts at 6 pm.', 'Starts at 18:00.', 'b 晚上8点开始', 'a 晚上7点半结束',
+                                  'The price is not listed.', 'The price is unknown, so it is not necessarily free.',
+                                  '票价未知，不代表免费。', '无法确认是否在预算内。',
+                                  "We can't confirm it fits your budget.", 'This leaves your evening free.',
+                                  'You will have free time before the show.', 'Feel free to leave early.'])
 def test_source_facts_are_allowed(text):
     assert fabrication_problems(text, [ROWS[0], ROWS[1]], Constraints(**CONSTRAINTS)) == []
 
@@ -345,3 +352,53 @@ def test_validation_errors_use_team_format_only_on_llm_routes(api):
     assert r.json()['error']['retryable'] is False
     other = TestClient(app).post('/plan', json={})
     assert other.status_code == 422 and 'detail' in other.json()   # teammate routes unchanged
+
+
+# ------------------------------------------------------------ review findings (teammate)
+
+def test_budget_amount_and_free_claim_are_rejected_when_price_is_null(api):
+    """Source price null, user budget $100: "Tickets cost $100. The event is free." must not pass."""
+    ctx = json.load(open('contracts/llm_explanation_request.example.json'))
+    assert ctx['constraints']['ticket_budget_usd'] == 100 and ctx['eligible_events'][0]['price'] is None
+    bad = good_explanation(ids=('fixture-001',), summary='Tickets cost $100. The event is free.')
+    llm = Scripted(bad, bad)
+    r = api(llm).post('/llm/explanations', json=ctx)
+    assert r.status_code == 502 and r.json()['error']['code'] == 'LLM_INVALID_OUTPUT'
+    feedback = llm.calls[1]['input_text']
+    assert 'not a verified source price' in feedback and 'ticket price is unknown' in feedback
+
+
+def test_window_outside_constraints_is_rejected_full_format(api):
+    """Event 19:00-21:00 but constraints say 22:00-23:00: the full-format plan must be refused."""
+    ctx = json.load(open('contracts/llm_explanation_request.example.json'))
+    ctx['constraints'].update(available_start='22:00', available_end='23:00')
+    llm = Scripted()
+    r = api(llm).post('/llm/explanations', json=ctx)
+    assert r.status_code == 422 and 'outside the available hours' in r.json()['error']['message']
+    assert llm.calls == []
+
+
+def test_window_and_date_rechecked_in_simplified_format(api):
+    body = deepcopy(TEAM_EXPLAIN_REQUEST)
+    body['constraints'] = {'date': '2026-12-10', 'available_start': '22:00', 'available_end': '23:00'}
+    r = api(Scripted()).post('/llm/explanations', json=body)
+    assert r.status_code == 422 and 'outside the available hours' in r.json()['error']['message']
+    body['constraints'] = {'date': '2026-12-11', 'available_start': '18:00', 'available_end': '23:00'}
+    r = api(Scripted()).post('/llm/explanations', json=body)
+    assert r.status_code == 422 and 'requested date' in r.json()['error']['message']
+    body['constraints'] = {'date': '2026-12-10', 'available_start': '18:00', 'available_end': '23:00'}
+    assert api(Scripted(good_explanation(ids=('fixture-001',)))).post('/llm/explanations', json=body).status_code == 200
+
+
+def test_simplified_format_rejects_overlapping_events(api):
+    body = deepcopy(TEAM_EXPLAIN_REQUEST)
+    second = dict(body['eligible_events'][0], id='fixture-002', title='Overlapping',
+                  start_local='2026-12-10T20:00:00-05:00', end_local='2026-12-10T22:00:00-05:00')
+    body['eligible_events'].append(second)
+    body['validated_itinerary']['event_ids'] = ['fixture-001', 'fixture-002']
+    r = api(Scripted()).post('/llm/explanations', json=body)
+    assert r.status_code == 422 and 'overlap' in r.json()['error']['message']
+
+
+def test_window_check_does_not_break_valid_planner_output(api):
+    assert api(Scripted(good_explanation())).post('/llm/explanations', json=context()).status_code == 200

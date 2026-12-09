@@ -24,7 +24,7 @@ import os
 import re
 import threading
 import time as clock
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Any, Literal
 
@@ -36,7 +36,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.config import ROOT, configured
-from app.events import CATEGORIES, aware_time
+from app.events import CATEGORIES, NY, aware_time
 from app.planner import Constraints, Preferences
 
 router = APIRouter(prefix='/llm', tags=['llm'])
@@ -426,6 +426,27 @@ def _same_instant(a, b) -> bool:
     return x is not None and y is not None and x == y
 
 
+def _window(c: Constraints | None):
+    """(date, start, end) of the user's available hours in New York time, or None if not given."""
+    if c is None:
+        return None
+    lo = datetime.combine(c.date, time.fromisoformat(c.available_start), NY)
+    hi = datetime.combine(c.date, time.fromisoformat(c.available_end), NY)
+    return c.date, lo, hi
+
+
+def _check_window(event_id, start, end, window):
+    """Re-check the planner's output against the constraints the user confirmed."""
+    if window is None:
+        return
+    day, lo, hi = window
+    if start.astimezone(NY).date() != day:
+        raise _bad(f'Event {event_id} does not start on the requested date {day}.')
+    if start < lo or (end is not None and end > hi):
+        raise _bad(f'Event {event_id} falls outside the available hours '
+                   f'{lo:%H:%M}-{hi:%H:%M} in constraints. Re-run POST /plan.')
+
+
 def _bad(message, code='INVALID_ITINERARY'):
     return LLMAPIError(422, code, message, False)
 
@@ -454,9 +475,19 @@ def check_itinerary(req: ExplanationRequest) -> tuple[list[str], dict[str, dict]
         records[e['id']] = e
     if set(records) != set(ids):
         raise _bad('eligible_events must contain exactly the source records of the selected events.')
+    window = _window(req.constraints)
 
     items = plan.get('items')
-    if items is None:  # simplified contract: no planned intervals to re-check
+    if items is None:  # simplified contract: check the source intervals themselves
+        previous = None
+        for i in sorted(ids, key=lambda i: str(records[i].get('start_local'))):
+            start, end = aware_time(records[i].get('start_local')), aware_time(records[i].get('end_local'))
+            if start is None:
+                raise _bad(f'Event {i} has no valid start time.')
+            _check_window(i, start, end, window)
+            if previous is not None and start < previous:
+                raise _bad('Selected events overlap. Re-run POST /plan; the LLM does not repair schedules.')
+            previous = end or start
         return ids, records, [{'event_id': i, 'title': records[i].get('title'), 'end_time_estimated': False}
                               for i in ids]
     if not isinstance(items, list) or not all(isinstance(i, dict) for i in items) \
@@ -478,6 +509,7 @@ def check_itinerary(req: ExplanationRequest) -> tuple[list[str], dict[str, dict]
         start, end = aware_time(item.get('planned_start')), aware_time(item.get('planned_end'))
         if not start or not end or end <= start:
             raise _bad(f"Item {item['event_id']} has an invalid planned interval.")
+        _check_window(item['event_id'], start, end, window)
         if previous_end and previous_end + timedelta(minutes=buffer) > start:
             raise _bad('Itinerary items overlap or break the transfer buffer. '
                        'Re-run POST /plan; the LLM does not repair schedules.')
@@ -510,7 +542,8 @@ Rules:
 - summary: 1-3 sentences for the whole day.
 - null means UNKNOWN. Do not write any clock time, duration, dollar amount, web address or ticket link;
   the app shows those facts from the source data. Never call an estimated end time official, never say
-  a price is known, free or within budget when it is null, and never say tickets are available.
+  a price is known, free, cheap or within budget when it is null, and never say tickets are available.
+  Do not repeat the user's budget as if it were a ticket price.
 - Do not invent venues, performers or details that are not in the data.
 - Write in the requested output_language ("en" = English, "zh" = Simplified Chinese)."""
 
@@ -520,22 +553,43 @@ _CLOCK = re.compile(r'(?<!\d)(\d{1,2})(?::(\d{2}))?\s?(a\.?m\.?|p\.?m\.?)(?![a-z
                     r'|(?<!\d)(\d{1,2})\s?点(?:(半)|(\d{1,2})\s?分)?', re.I)
 
 
-def fabrication_problems(text: str, records: list[dict], c: Constraints | None) -> list[str]:
-    """Safety net for rule 4: links, prices or clock times that are not confirmed source data.
+_FREE_OR_BUDGET = re.compile(
+    r'(?<!feel )\bfree\b(?!\s+(?:time|evening|afternoon|morning|day|hours?|slots?|to)\b)|\bno (?:charge|cost)\b|\bat no cost\b|\bcomplimentary\b|\bcosts? nothing\b|免费|不收费|零元'
+    r'|\b(?:within|under|inside|fits?|fitting)\s+(?:your\s+|the\s+)?budget\b|\baffordable\b|\bcheap\b|\binexpensive\b'
+    r'|预算(?:之|以)?内|不超(?:出|过)?预算|符合(?:您的|你的)?预算|便宜|实惠', re.I)
+_FREE_TIME_BEFORE = re.compile(r'\b(?:evening|afternoon|morning|day|night|schedule|time|hands)\s+(?:is\s+|stays\s+)?$',
+                               re.I)
+_NEGATION = re.compile(r"(?:\bnot\b|n't\b|\bno\b|\bnever\b|\bcannot\b|\bunknown\b|\bunconfirmed\b|\bunclear\b"
+                       r"|\bwhether\b|不|未|无法|并非|没|非|是否)", re.I)
 
-    Allowed times are source start/end times and the user's own available hours. Estimated
-    planned end times are deliberately NOT allowed, so they can never be stated as fact.
+
+def fabrication_problems(text: str, records: list[dict], c: Constraints | None) -> list[str]:
+    """Safety net for rule 4: links, prices, cost claims or clock times not confirmed by source data.
+
+    - Amounts are allowed only if they equal a VERIFIED source price. The user's budget is not
+      evidence of any event's price, so "$100" is rejected even when the budget is $100.
+    - "Free" / "within budget" / "cheap" style claims are rejected whenever a selected event's
+      price is not verified, unless negated ("not necessarily free", "不代表免费", "无法确认是否在预算内").
+    - Allowed clock times are source start/end times and the user's own available hours.
+      Estimated planned end times are deliberately NOT allowed, so they can never be stated as fact.
     """
     problems = []
     if _URL.search(text):
         problems.append('contains a web address or link')
     prices = {round(float(e['price']), 2) for e in records
               if e.get('price') is not None and e.get('price_status') == 'verified'}
-    budget = round(c.ticket_budget_usd, 2) if c and c.ticket_budget_usd is not None else None
     for m in _MONEY.finditer(text):
         amount = round(float(m.group(1) or m.group(2)), 2)
-        if amount not in prices and amount != budget:
-            problems.append(f'states a price ({m.group(0).strip()}) that is not verified source data')
+        if amount not in prices:
+            problems.append(f'states a price ({m.group(0).strip()}) that is not a verified source price')
+    unverified = any(e.get('price') is None or e.get('price_status') != 'verified' for e in records)
+    if unverified:
+        for m in _FREE_OR_BUDGET.finditer(text):
+            before = text[max(0, m.start() - 20):m.start()]
+            if m.group(0).lower() == 'free' and _FREE_TIME_BEFORE.search(before):
+                continue  # "leaves your evening free" is about time, not price
+            if not _NEGATION.search(before):
+                problems.append(f'claims "{m.group(0)}" although the ticket price is unknown')
     allowed = {(int(t[:2]), int(t[3:])) for t in (c.available_start, c.available_end)} if c else set()
     for e in records:
         for v in (e.get('start_local'), e.get('end_local')):
