@@ -111,21 +111,19 @@ python scripts/llm_usage_report.py --input-price 0.40 --output-price 1.60   # �
 
 ## 真实调用验证
 
-**只测 LLM（默认，不需要 PredictHQ token）**：`.env` 里配置 `OPENAI_API_KEY`、`OPENAI_MODEL`，`LLM_MODE` 留空。
+前提：`.env` 中有可用额度的 `OPENAI_API_KEY`、`OPENAI_MODEL`；`LLM_MODE` 留空（设为 fixture 时脚本会直接拒绝运行）。完整链路还需要 `PREDICTHQ_API_TOKEN`。
 
 ```sh
-python scripts/llm_live_demo.py --text "晚上想听爵士，安排轻松一点"
-python scripts/llm_live_demo.py --context 某个真实的llm_context.json   # 用组员从网页下载的真实日程
+# 1. 只测 LLM：真实调用 /llm/preferences 和 /llm/explanations（解释用组员的虚构示例日程）
+python scripts/llm_live_demo.py --summary docs/llm_verification.json
+# 2. 完整链路：/llm/preferences → /plan（PredictHQ 真实活动）→ /llm/explanations
+python scripts/llm_live_demo.py --with-plan --date 2026-12-12 --summary docs/llm_verification.json
 ```
 
-偏好理解用你输入的文字，推荐解释默认用组员的虚构示例日程（`data_mode` 为 `synthetic_fixture`）。两次模型调用都是真实的。
+每一步都会记录：HTTP 状态、是否成功、耗时、模型、提示词版本（`GET /llm/version` 返回的哈希）、重试次数、输入/输出 token。另外自动检查：constraints 没被改、`requires_confirmation` 为 true、两次都是真实模型（不是 fixture）、解释只引用日程里的 ID、有后端生成的提醒。
 
-**完整链路**（还需要 `PREDICTHQ_API_TOKEN`）：
+- **完整记录**（模型原文、真实活动标题）保存在 `evaluation/private/`，已被 git 忽略，不上传。
+- **脱敏摘要** `docs/llm_verification.json` 可以上传：只包含 commit、模型、提示词版本、参数、各步骤状态/耗时/token、排程的数量与状态、检查结果；不包含密钥、模型原文、真实活动标题或 ID。
+- token 明细另见 `logs/llm_usage.jsonl`（已忽略），汇总用 `python scripts/llm_usage_report.py`。
 
-```sh
-python scripts/llm_live_demo.py --with-plan --date 2026-12-12
-```
-
-依次调用 `/llm/preferences` → `/plan` → `/llm/explanations`，默认允许对缺失结束时间的活动使用标注过的 120 分钟估计时长，加 `--no-estimates` 可关闭。
-
-两种方式都通过 FastAPI 的实际路由运行。记录保存在 `evaluation/private/`（已在 .gitignore 中），token 用量写入日志。
+`GET /llm/version` 也可以直接查看当前的模型、参数和提示词版本。

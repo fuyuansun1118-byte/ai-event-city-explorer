@@ -688,6 +688,32 @@ def explain_itinerary(req: ExplanationRequest, client) -> ExplanationResponse:
 
 # ---------------------------------------------------------------- endpoints
 
+def _sha(text: str) -> str:
+    import hashlib
+    return hashlib.sha256(text.encode('utf-8')).hexdigest()[:16]
+
+
+def version_info() -> dict:
+    """Everything that defines LLM behaviour, for freezing an experiment version."""
+    return {
+        'provider': 'fixture' if os.getenv('LLM_MODE', '').strip().lower() == 'fixture' else 'openai',
+        'configured_model': os.getenv('OPENAI_MODEL', '').strip() or None,
+        'endpoint': OpenAIClient.url,
+        'params': {'max_output_tokens': 1500, 'store': False, 'temperature': 'provider default',
+                   'structured_output': 'json_schema strict', 'max_attempts': MAX_ATTEMPTS},
+        'prompt_versions': {
+            'preferences': _sha(PREFERENCE_INSTRUCTIONS + json.dumps(PREFERENCE_SCHEMA, sort_keys=True)),
+            'explanations': _sha(EXPLANATION_INSTRUCTIONS + json.dumps(explanation_schema(['<ids>']), sort_keys=True)),
+        },
+    }
+
+
+@router.get('/version')
+def version_endpoint():
+    """Model name, parameters and prompt hashes (no secrets)."""
+    return version_info()
+
+
 @router.post('/preferences', response_model=PreferenceResponse)
 def preferences_endpoint(req: PreferenceRequest, client=Depends(get_llm_client)):
     """Free text -> soft preferences for POST /plan, plus questions. Constraints are echoed unchanged."""
