@@ -1,0 +1,21 @@
+{
+  "checked_at_utc": "2026-12-09T20:10:58.247839+00:00",
+  "date": "2026-12-10",
+  "retrieved_count": 150,
+  "pages": 3,
+  "search_truncated": true,
+  "selected_count": 3,
+  "time_constraints_passed": true,
+  "budget_verified": false,
+  "estimated_end_times_used": false,
+  "revision_exclusion_passed": true,
+  "strict_budget_returns_empty": true,
+  "invalid_request_status": 422,
+  "openai_called": false,
+  "credentials_logged": false,
+  "streamlit_plan_generation": "passed against running FastAPI with real PredictHQ records",
+  "streamlit_exclusion_revision": "passed; first selected event excluded and request preserved",
+  "unit_tests": "43 passed; 2 dependency deprecation warnings",
+  "docker": "not executed for this milestone",
+  "scope": "sample live data and workflow verification; not final project evaluation"
+}

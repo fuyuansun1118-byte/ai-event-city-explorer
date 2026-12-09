@@ -5,7 +5,7 @@ Status: scope agreed as implementation starting point, not a completed applicati
 - City: New York, United States; local timezone America/New_York.
 - One date per request. Inputs: date, interests/free-text preferences, available hours, per-person ticket budget in USD, excluded event IDs.
 - Outputs planned: real event shortlist, non-conflicting itinerary, explanations, source links, missing-data labels, and revision after preference changes.
-- Data: PredictHQ is the current primary candidate, pending real-token verification; Ticketmaster is an optional fallback awaiting account approval. Coverage and required source links/prices must be verified before the final data-source decision. Update the proposal when that decision is confirmed.
+- Data: PredictHQ is the current primary provider, verified for sample real NYC queries; Ticketmaster is an optional fallback awaiting account approval. Coverage and required source links/prices must be verified before the final data-source decision. Update the proposal when that decision is confirmed.
 - LLM: OpenAI Responses API initially; model configurable in OPENAI_MODEL.
 - Hard constraints belong in Python. LLM recommendations must reference eligible source IDs and pass validation.
 - Missing prices: exclude from strict-budget plans unless explicitly included; never claim confirmed total costs from indicative ranges.
@@ -22,4 +22,4 @@ Status: scope agreed as implementation starting point, not a completed applicati
 
 ## Current implementation boundary
 
-Real PredictHQ event search is implemented in GET /events and connected to the Streamlit page. One live query, backend error handling and cache repeat have been verified; see docs/verification.json. /health and /config/status remain available. Prices and original listing links may be absent. Itinerary generation, LLM interpretation, budget validation, revisions and evaluation remain future work. Docker definitions exist but were not executed for this milestone.
+GET /events and POST /plan retrieve real PredictHQ records and are connected to the Streamlit page. Rules handle available hours, uncertain times, opt-in duration estimates, fixed buffers, verified-vs-unknown prices, pace and event-exclusion revisions. Sample live generation/revision and strict-budget empty results are verified; see docs/planning_verification.json. The search is page-bounded and is not guaranteed complete or optimal. LLM interpretation/explanation remains a separate teammate task, with JSON fixtures in contracts/. Docker execution and final evaluation/report/presentation remain pending. No booking or true travel-time guarantee is made.

@@ -1,0 +1,74 @@
+{
+  "data_mode": "synthetic_fixture",
+  "preferences": {
+    "preferred_categories": [
+      "concerts"
+    ],
+    "keywords": [
+      "jazz"
+    ],
+    "preferred_time_period": "evening",
+    "pace": "balanced"
+  },
+  "constraints": {
+    "city": "New York",
+    "date": "2030-01-10",
+    "timezone": "America/New_York",
+    "available_start": "18:00",
+    "available_end": "23:00",
+    "ticket_budget_usd": 100.0,
+    "strict_budget": false
+  },
+  "eligible_events": [
+    {
+      "id": "fixture-001",
+      "source_event_id": "fixture-001",
+      "source": "Synthetic fixture",
+      "title": "Synthetic Jazz Fixture",
+      "description": "A fictional jazz performance for interface testing.",
+      "category": "concerts",
+      "start_local": "2030-01-10T19:00:00-05:00",
+      "end_local": "2030-01-10T21:00:00-05:00",
+      "timezone": "America/New_York",
+      "venue": "Synthetic Venue",
+      "address": null,
+      "latitude": null,
+      "longitude": null,
+      "time_confidence": "as_reported_by_provider",
+      "price": null,
+      "price_status": "unavailable",
+      "source_url": null
+    }
+  ],
+  "validated_itinerary": {
+    "event_ids": [
+      "fixture-001"
+    ],
+    "items": [
+      {
+        "event_id": "fixture-001",
+        "title": "Synthetic Jazz Fixture",
+        "planned_start": "2030-01-10T19:00:00-05:00",
+        "planned_end": "2030-01-10T21:00:00-05:00",
+        "end_time_estimated": false,
+        "venue": "Synthetic Venue",
+        "source_url": null,
+        "matched_keywords": [
+          "jazz"
+        ],
+        "selection_score": 12,
+        "gap_from_previous_minutes": null
+      }
+    ],
+    "time_constraints_passed": true,
+    "budget_verified": false,
+    "known_ticket_subtotal_usd": 0.0,
+    "total_ticket_cost_usd": null,
+    "has_unknown_ticket_prices": true,
+    "has_estimated_end_times": false,
+    "effective_transfer_buffer_minutes": 30,
+    "effective_max_events": 3,
+    "validation_scope": "Provider-reported intervals plus explicitly allowed end-time estimates and fixed transfer buffers; not live travel, ticket availability or independent source verification."
+  },
+  "output_language": "en"
+}

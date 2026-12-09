@@ -1,12 +1,14 @@
 # AI Event City Explorer
 
-Working milestone: **real PredictHQ event search for one New York local start date**. Itinerary generation, budget filtering and LLM recommendations are not implemented yet.
+Working milestone: **real PredictHQ search plus rule-based single-day planning and revision**. LLM interpretation/explanations remain the teammate’s separate module; no OpenAI calls are made by the planner.
 
 Repository: https://github.com/fuyuansun1118-byte/ai-event-city-explorer
 
 ## Available now
 
 - FastAPI `GET /events`: date, category, keyword, radius and bounded pagination.
+- FastAPI `POST /plan`: provider retrieval, hard time checks, fixed buffers, opt-in estimated end times, missing-price rules, pace caps and excluded-ID revision.
+- Downloadable `llm_context` and synthetic JSON contracts for the teammate implementing explanations.
 - Normalized event IDs, titles, categories, local times, available venues/addresses and coordinates.
 - Five-minute per-process cache (up to 128 query pages), isolated when the token changes.
 - Streamlit search page displaying real backend results and a JSON download.
@@ -72,7 +74,7 @@ python -m pytest -q
 python scripts/check_apis.py --provider predicthq --live --events-only
 ```
 
-25 offline tests passed. A running FastAPI instance returned 20 real events for 2026-12-10; the provider reported 344 total matches for the tested query. Cache repeat, input rejection and Streamlit-to-backend search were verified. This is one sample query, not proof of every region/date/category or full data accuracy. Evidence: `docs/verification.json`. No OpenAI request was made in this milestone; its last check failed due to insufficient API credits.
+43 offline tests passed. A running FastAPI instance returned 20 real events for 2026-12-10; the provider reported 344 total matches for the tested query. Cache repeat, input rejection and Streamlit-to-backend search were verified. This is one sample query, not proof of every region/date/category or full data accuracy. Evidence: `docs/verification.json`. No OpenAI request was made in this milestone; its last check failed due to insufficient API credits.
 
 ## Docker starter (not yet executed)
 
@@ -86,19 +88,36 @@ API: port 8000; UI: port 8501. `.env` is excluded from the image and passed only
 
 Empty results can reflect no matches or trial/subscription coverage. Five-minute cached data may be stale; source details and availability must be rechecked before finalizing a plan. Unknown times must not be treated as confirmed scheduling slots. Source event IDs provide traceability when original listing links are unavailable. The current data cannot guarantee verified-budget compliance or booking functionality. Real-provider snapshots are not included in the public repository.
 
+## Rule-based planning
+
+The page now has a second form for availability, pace, ticket-budget strictness, transfer buffer and opt-in estimated durations. Generate a plan, select an event under exclusions, then submit again to revise it. Export the complete plan or the explanation context JSON for the LLM teammate.
+
+```sh
+curl -X POST http://127.0.0.1:8000/plan \
+  -H 'Content-Type: application/json' \
+  -d '{"constraints":{"date":"2026-12-10","available_start":"10:00","available_end":"23:00","ticket_budget_usd":100,"strict_budget":false},"max_pages":3}'
+```
+
+Replace the date with today or a future date. At most 5 pages of 50 records are retrieved; a limit warning is returned when more results exist. Three real activities were scheduled from 150 retrieved records in the recorded 2026-12-10 sample. The page cap was reached, so this was **not** a complete search. Exclusion revision and strict-budget empty results were verified against the same cached data. UI generation/revision were tested against the running backend. See `docs/planning_verification.json`.
+
+The deterministic greedy heuristic prioritizes keyword matches and a soft time-period preference, then earlier finishing activities. It is not an optimal or AI schedule. Unknown starts are excluded; estimates require opt-in. Relaxed pace adds 30 minutes to the requested buffer and caps selections at 2; balanced at 3, busy at 6. Conflicts and gaps use UTC elapsed time to handle daylight-saving transitions. Actual travel, booking and ticket availability are not verified.
+
+`budget_verified=false` and `total_ticket_cost_usd=null` mean exactly that costs are unknown. Strict mode with the current unpriced PredictHQ records correctly produces an empty plan. No paid LLM request is needed.
+
 ## Next work
 
-1. Validate candidate times and deterministic scheduling/transfer constraints.
-2. Decide how to handle missing ticket prices and source listing links in the final scope.
-3. Add LLM preference interpretation and grounded explanations once model access is available.
-4. Add itinerary revision, verify Docker on a clean machine, and run approximately 20 evaluation scenarios.
-5. Prepare the final report and presentation.
+1. LLM teammate: implement preference parsing and explanation, following `contracts/` and `docs/04_PLANNING_AND_LLM_HANDOFF_ZH.md`.
+2. Confirm final handling of missing ticket prices and original listing links, and update the proposal accordingly.
+3. Verify Docker on a clean machine and connect the teammate’s LLM service.
+4. Run approximately 20 actual evaluation scenarios, then prepare report and presentation.
 
 ## Documentation
 
 - `docs/01_SCOPE.md`: scope and implementation boundary.
 - `docs/02_API_SETUP_ZH.md`: local credential setup.
-- `docs/03_BACKEND_HANDOFF_ZH.md`: teammate deployment and API contract.
+- `docs/03_BACKEND_HANDOFF_ZH.md`: teammate deployment and search API contract.
+- `docs/04_PLANNING_AND_LLM_HANDOFF_ZH.md`: rule planning and LLM integration responsibilities.
+- `contracts/`: shareable synthetic JSON examples and request schema.
 - PredictHQ API: https://docs.predicthq.com/api/events/search-events
 - PredictHQ schema and midnight-time caveat: https://github.com/predicthq/api-specs/blob/main/openapi/events-api.yaml
 - OpenAI Responses: https://developers.openai.com/api/reference/resources/responses/methods/create

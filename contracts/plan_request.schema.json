@@ -1,0 +1,184 @@
+{
+  "$defs": {
+    "Constraints": {
+      "additionalProperties": false,
+      "properties": {
+        "city": {
+          "const": "New York",
+          "default": "New York",
+          "title": "City",
+          "type": "string"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "timezone": {
+          "const": "America/New_York",
+          "default": "America/New_York",
+          "title": "Timezone",
+          "type": "string"
+        },
+        "available_start": {
+          "default": "09:00",
+          "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$",
+          "title": "Available Start",
+          "type": "string"
+        },
+        "available_end": {
+          "default": "23:00",
+          "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$",
+          "title": "Available End",
+          "type": "string"
+        },
+        "ticket_budget_usd": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ticket Budget Usd"
+        },
+        "strict_budget": {
+          "default": false,
+          "title": "Strict Budget",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "date"
+      ],
+      "title": "Constraints",
+      "type": "object"
+    },
+    "Preferences": {
+      "additionalProperties": false,
+      "properties": {
+        "preferred_categories": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 7,
+          "minItems": 1,
+          "title": "Preferred Categories",
+          "type": "array"
+        },
+        "keywords": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Keywords",
+          "type": "array"
+        },
+        "preferred_time_period": {
+          "anyOf": [
+            {
+              "enum": [
+                "morning",
+                "afternoon",
+                "evening"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preferred Time Period"
+        },
+        "pace": {
+          "default": "balanced",
+          "enum": [
+            "relaxed",
+            "balanced",
+            "busy"
+          ],
+          "title": "Pace",
+          "type": "string"
+        }
+      },
+      "title": "Preferences",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "constraints": {
+      "$ref": "#/$defs/Constraints"
+    },
+    "preferences": {
+      "$ref": "#/$defs/Preferences"
+    },
+    "excluded_event_ids": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 250,
+      "title": "Excluded Event Ids",
+      "type": "array"
+    },
+    "transfer_buffer_minutes": {
+      "default": 30,
+      "maximum": 180,
+      "minimum": 0,
+      "title": "Transfer Buffer Minutes",
+      "type": "integer"
+    },
+    "allow_estimated_durations": {
+      "default": false,
+      "title": "Allow Estimated Durations",
+      "type": "boolean"
+    },
+    "estimated_duration_minutes": {
+      "default": 120,
+      "maximum": 480,
+      "minimum": 30,
+      "title": "Estimated Duration Minutes",
+      "type": "integer"
+    },
+    "max_events": {
+      "default": 3,
+      "maximum": 6,
+      "minimum": 1,
+      "title": "Max Events",
+      "type": "integer"
+    },
+    "max_pages": {
+      "default": 3,
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Max Pages",
+      "type": "integer"
+    },
+    "radius_km": {
+      "default": 30,
+      "maximum": 50,
+      "minimum": 1,
+      "title": "Radius Km",
+      "type": "integer"
+    },
+    "output_language": {
+      "default": "en",
+      "enum": [
+        "en",
+        "zh"
+      ],
+      "title": "Output Language",
+      "type": "string"
+    }
+  },
+  "required": [
+    "constraints"
+  ],
+  "title": "PlanRequest",
+  "type": "object"
+}

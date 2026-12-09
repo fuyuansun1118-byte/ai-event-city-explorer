@@ -47,6 +47,8 @@ class SearchResult(BaseModel):
     radius_km: int
     categories: list[str]
     keyword: str | None
+    available_start: str | None = None
+    available_end: str | None = None
     page: int
     limit: int
     upstream_total: int | None
@@ -117,12 +119,12 @@ class EventService:
         self.cache=OrderedDict()
         self.lock=threading.Lock()
 
-    def search(self, day, categories, keyword, radius, limit, page):
+    def search(self, day, categories, keyword, radius, limit, page, available_start=None, available_end=None):
         if not configured('PREDICTHQ_API_TOKEN'):
             raise HTTPException(503,'PredictHQ token is not configured on the backend.')
         token=os.environ['PREDICTHQ_API_TOKEN'].strip()
         fingerprint=hashlib.sha256(token.encode()).hexdigest()
-        key=(fingerprint,day,tuple(categories),keyword,radius,limit,page)
+        key=(fingerprint,day,tuple(categories),keyword,radius,limit,page,available_start,available_end)
         with self.lock:
             saved=self.cache.get(key)
             if saved and time.monotonic()-saved[0]<self.ttl:
@@ -134,6 +136,8 @@ class EventService:
         params={'within':f'{radius}km@40.7128,-74.0060','country':'US',
             'start.gte':day.isoformat(),'start.lt':end.isoformat(),'start.tz':'America/New_York',
             'category':','.join(categories),'state':'active','sort':'start','limit':limit,'offset':page*limit}
+        if available_start: params['start.gte']=day.isoformat()+'T'+available_start+':00'
+        if available_end: params['start.lt']=day.isoformat()+'T'+available_end+':00'
         if keyword:params['q']=keyword
         try:
             with self.client_factory() as client:
@@ -170,6 +174,7 @@ class EventService:
             notes.append('No eligible events returned on this page. This may reflect no matches, filtered records or subscription coverage; it does not prove there are no activities in the city.')
         count=data.get('count')
         result=SearchResult(date=day.isoformat(),radius_km=radius,categories=categories,keyword=keyword,
+            available_start=available_start,available_end=available_end,
             page=page,limit=limit,upstream_total=count if isinstance(count,int) else None,
             returned_count=len(events),skipped_count=skipped,has_more=bool(data.get('next')),
             cached=False,fetched_at=datetime.now(timezone.utc).isoformat(),events=events,notes=notes).model_dump()

@@ -1,0 +1,29 @@
+{
+  "constraints": {
+    "city": "New York",
+    "date": "2030-01-10",
+    "timezone": "America/New_York",
+    "available_start": "18:00",
+    "available_end": "23:00",
+    "ticket_budget_usd": 100,
+    "strict_budget": false
+  },
+  "preferences": {
+    "preferred_categories": [
+      "concerts"
+    ],
+    "keywords": [
+      "jazz"
+    ],
+    "preferred_time_period": "evening",
+    "pace": "balanced"
+  },
+  "excluded_event_ids": [],
+  "transfer_buffer_minutes": 30,
+  "allow_estimated_durations": false,
+  "estimated_duration_minutes": 120,
+  "max_events": 3,
+  "max_pages": 3,
+  "radius_km": 30,
+  "output_language": "en"
+}

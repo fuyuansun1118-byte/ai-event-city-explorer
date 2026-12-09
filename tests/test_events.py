@@ -112,3 +112,17 @@ def test_timeout_returns_504(client_factory):
     c,_=client_factory(handler)
     r=c.get('/events',params={'date':DAY.isoformat()})
     assert r.status_code==504 and 'synthetic-secret-phq' not in r.text
+
+
+def test_planning_window_is_sent_upstream_and_separately_cached(client_factory):
+    calls=[]
+    def handler(r):
+        calls.append(r)
+        return httpx.Response(200,json={'results':[],'next':None,'count':0})
+    _,svc=client_factory(handler)
+    svc.search(DAY,['concerts'],None,30,50,0,available_start='18:00',available_end='23:00')
+    assert calls[-1].url.params['start.gte']=='2026-12-10T18:00:00'
+    assert calls[-1].url.params['start.lt']=='2026-12-10T23:00:00'
+    assert svc.search(DAY,['concerts'],None,30,50,0,available_start='18:00',available_end='23:00')['cached']
+    svc.search(DAY,['concerts'],None,30,50,0)
+    assert len(calls)==2

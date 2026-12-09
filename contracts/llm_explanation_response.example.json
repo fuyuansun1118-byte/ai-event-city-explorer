@@ -1,0 +1,15 @@
+{
+  "summary": "A relaxed evening centered on one jazz performance.",
+  "event_explanations": [
+    {
+      "event_id": "fixture-001",
+      "reason": "This jazz performance matches the selected musical interest and evening preference."
+    }
+  ],
+  "tradeoffs": [
+    "Only one eligible fixture was supplied; no additional events were invented."
+  ],
+  "warnings": [
+    "The ticket price is unavailable, so budget compliance is not confirmed."
+  ]
+}
