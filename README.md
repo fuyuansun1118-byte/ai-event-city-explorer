@@ -1,6 +1,6 @@
 # AI Event City Explorer
 
-Working milestone: **real PredictHQ search plus rule-based single-day planning and revision**. LLM interpretation/explanations remain the teammate’s separate module; no OpenAI calls are made by the planner.
+Working milestone: **connected demo with PredictHQ search, confirmed LLM preferences, rule-based planning/revision and grounded LLM explanations**. The planner itself makes no OpenAI calls.
 
 Repository: https://github.com/fuyuansun1118-byte/ai-event-city-explorer
 
@@ -9,7 +9,7 @@ Repository: https://github.com/fuyuansun1118-byte/ai-event-city-explorer
 - FastAPI `GET /events`: date, category, keyword, radius and bounded pagination.
 - FastAPI `POST /plan`: provider retrieval, hard time checks, fixed buffers, opt-in estimated end times, missing-price rules, pace caps and excluded-ID revision.
 - Downloadable `llm_context` and synthetic JSON contracts for the teammate implementing explanations.
-- FastAPI `POST /llm/preferences` and `POST /llm/explanations` (branch `feature/llm`): OpenAI turns free text into soft preferences plus clarification questions without touching constraints, and explains `/plan`'s validated `llm_context` using only selected event IDs. Caveat warnings come from data, invented links/prices/times are rejected, and per-request token usage is logged. See `docs/05_LLM_MODULE_ZH.md`.
+- FastAPI `POST /llm/preferences` and `POST /llm/explanations` (included in this demo): OpenAI turns free text into soft preferences plus clarification questions without touching constraints, and explains `/plan`'s validated `llm_context` using only selected event IDs. Caveat warnings come from data, invented links/prices/times are rejected, and per-request token usage is logged. See `docs/05_LLM_MODULE_ZH.md`.
 - Normalized event IDs, titles, categories, local times, available venues/addresses and coordinates.
 - Five-minute per-process cache (up to 128 query pages), isolated when the token changes.
 - Streamlit search page displaying real backend results and a JSON download.
@@ -91,7 +91,7 @@ Empty results can reflect no matches or trial/subscription coverage. Five-minute
 
 ## Rule-based planning
 
-The page now has a second form for availability, pace, ticket-budget strictness, transfer buffer and opt-in estimated durations. Generate a plan, select an event under exclusions, then submit again to revise it. Export the complete plan or the explanation context JSON for the LLM teammate.
+The page includes availability, pace, ticket-budget strictness, transfer buffer and opt-in estimated durations. Optionally parse natural-language preferences, review and explicitly confirm them, then generate a rule-based plan and request its explanation. Select an event under exclusions and regenerate to revise. Editing inputs invalidates old plans and explanations without making model calls. See `docs/07_DEMO_UI_ZH.md` for the full walkthrough.
 
 ```sh
 curl -X POST http://127.0.0.1:8000/plan \
@@ -121,9 +121,9 @@ Requires `OPENAI_API_KEY` and `OPENAI_MODEL` in `.env`. `LLM_MODE=fixture` retur
 
 ## Next work
 
-1. LLM teammate: implement preference parsing and explanation, following `contracts/` and `docs/04_PLANNING_AND_LLM_HANDOFF_ZH.md`.
+1. Run the core experiments on a frozen integrated version; preserve source snapshots and model/prompt versions.
 2. Confirm final handling of missing ticket prices and original listing links, and update the proposal accordingly.
-3. Verify Docker on a clean machine and connect the teammate’s LLM service.
+3. Verify Docker on a clean machine; use the integrated demo to check both LLM routes.
 4. Run approximately 20 actual evaluation scenarios, then prepare report and presentation.
 
 ## Documentation
@@ -136,3 +136,7 @@ Requires `OPENAI_API_KEY` and `OPENAI_MODEL` in `.env`. `LLM_MODE=fixture` retur
 - PredictHQ API: https://docs.predicthq.com/api/events/search-events
 - PredictHQ schema and midnight-time caveat: https://github.com/predicthq/api-specs/blob/main/openapi/events-api.yaml
 - OpenAI Responses: https://developers.openai.com/api/reference/resources/responses/methods/create
+
+## Connected demo verification
+
+114 offline tests passed, including Streamlit interaction tests and real FastAPI route contracts with fixture model replies. No paid model calls were made for this UI change. The teammate’s sanitized real-call evidence is in `docs/llm_verification.json`; Docker execution remains to be verified. Demo instructions: `docs/07_DEMO_UI_ZH.md`.
