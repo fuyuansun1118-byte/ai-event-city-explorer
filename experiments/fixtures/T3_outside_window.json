@@ -1,0 +1,51 @@
+{
+ "meta": {
+  "data_mode": "synthetic_fixture",
+  "date": "2030-01-12",
+  "timezone": "America/New_York",
+  "radius_km": 50,
+  "fetched_at": null,
+  "purpose": "One concert ends after the available window closes.",
+  "note": "All events are fictional test fixtures. Never count them as real event data."
+ },
+ "events": [
+  {
+   "id": "fx-t3-a",
+   "source_event_id": "fx-t3-a",
+   "source": "Synthetic fixture",
+   "title": "Synthetic Fits-Window Concert",
+   "category": "concerts",
+   "description": "Fictional concert.",
+   "start_local": "2030-01-12T19:00:00-05:00",
+   "end_local": "2030-01-12T20:30:00-05:00",
+   "timezone": "America/New_York",
+   "venue": "Synthetic Hall",
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "time_confidence": "as_reported_by_provider",
+   "price": null,
+   "price_status": "unavailable",
+   "source_url": null
+  },
+  {
+   "id": "fx-t3-b",
+   "source_event_id": "fx-t3-b",
+   "source": "Synthetic fixture",
+   "title": "Synthetic Runs-Late Concert",
+   "category": "concerts",
+   "description": "Fictional concert running late.",
+   "start_local": "2030-01-12T21:00:00-05:00",
+   "end_local": "2030-01-12T23:00:00-05:00",
+   "timezone": "America/New_York",
+   "venue": "Synthetic Hall",
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "time_confidence": "as_reported_by_provider",
+   "price": null,
+   "price_status": "unavailable",
+   "source_url": null
+  }
+ ]
+}

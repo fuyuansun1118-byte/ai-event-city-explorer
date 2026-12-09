@@ -1,0 +1,1204 @@
+{
+ "version": "2026-12-09.1",
+ "notes": [
+  "{SNAPSHOT_DATE} is replaced at run time by the date of the live snapshot passed with --snapshot.",
+  "live_snapshot scenarios use real PredictHQ records; synthetic_fixture scenarios use fictional events in experiments/fixtures/. Report them separately.",
+  "Group A sends group_a.preferences straight to POST /plan (no LLM). Group B sends group_b.user_text to POST /llm/preferences, confirms the parsed preferences, then POST /plan and POST /llm/explanations.",
+  "gold_parse is the hand-written correct parse. \"*\" means the field is not scored (genuinely ambiguous). pace null / categories [] mean \"not stated\", so the planner default should be applied.",
+  "confirm_overrides: what the scripted user answers, applied only if the model asked a clarification question on that topic.",
+  "expect.status \"any\" means the outcome depends on the real data; invariants (time window, conflicts, IDs, budget state) are still checked on every run.",
+  "plan_options.max_events (3) is the default for group B; group_a.max_events is the explicit value the structured baseline enters."
+ ],
+ "scenarios": [
+  {
+   "id": "N1",
+   "type": "普通规划",
+   "title": "全天任意安排",
+   "data_source": "live_snapshot",
+   "date": "{SNAPSHOT_DATE}",
+   "fixture_file": null,
+   "constraints": {
+    "available_start": "09:00",
+    "available_end": "23:00",
+    "ticket_budget_usd": null,
+    "strict_budget": false
+   },
+   "plan_options": {
+    "transfer_buffer_minutes": 30,
+    "allow_estimated_durations": true,
+    "estimated_duration_minutes": 120,
+    "max_events": 3,
+    "max_pages": 3,
+    "radius_km": 30
+   },
+   "output_language": "zh",
+   "group_a": {
+    "preferences": {
+     "preferred_categories": [
+      "concerts",
+      "performing-arts",
+      "sports",
+      "festivals",
+      "community"
+     ],
+     "keywords": [],
+     "preferred_time_period": null,
+     "pace": "balanced"
+    },
+    "max_events": 3
+   },
+   "group_b": {
+    "user_text": "明天全天都有空，在纽约随便帮我安排几个活动。",
+    "confirm_overrides": {}
+   },
+   "gold_parse": {
+    "preferred_categories": [],
+    "keywords": [],
+    "preferred_time_period": null,
+    "pace": null,
+    "max_events": null,
+    "expect_clarification": false,
+    "clarification_topics_any": []
+   },
+   "expect": {
+    "status": "any",
+    "explanation_called_if_ok": true
+   }
+  },
+  {
+   "id": "N2",
+   "type": "普通规划",
+   "title": "下午看演出",
+   "data_source": "live_snapshot",
+   "date": "{SNAPSHOT_DATE}",
+   "fixture_file": null,
+   "constraints": {
+    "available_start": "12:00",
+    "available_end": "18:00",
+    "ticket_budget_usd": null,
+    "strict_budget": false
+   },
+   "plan_options": {
+    "transfer_buffer_minutes": 30,
+    "allow_estimated_durations": true,
+    "estimated_duration_minutes": 120,
+    "max_events": 3,
+    "max_pages": 3,
+    "radius_km": 30
+   },
+   "output_language": "zh",
+   "group_a": {
+    "preferences": {
+     "preferred_categories": [
+      "performing-arts"
+     ],
+     "keywords": [],
+     "preferred_time_period": "afternoon",
+     "pace": "balanced"
+    },
+    "max_events": 3
+   },
+   "group_b": {
+    "user_text": "下午想去看场演出，比如话剧或者音乐剧。",
+    "confirm_overrides": {}
+   },
+   "gold_parse": {
+    "preferred_categories": [
+     "performing-arts"
+    ],
+    "keywords": [],
+    "preferred_time_period": "afternoon",
+    "pace": null,
+    "max_events": null,
+    "expect_clarification": false,
+    "clarification_topics_any": []
+   },
+   "expect": {
+    "status": "any"
+   }
+  },
+  {
+   "id": "N3",
+   "type": "普通规划",
+   "title": "晚上听演唱会",
+   "data_source": "live_snapshot",
+   "date": "{SNAPSHOT_DATE}",
+   "fixture_file": null,
+   "constraints": {
+    "available_start": "18:00",
+    "available_end": "23:00",
+    "ticket_budget_usd": null,
+    "strict_budget": false
+   },
+   "plan_options": {
+    "transfer_buffer_minutes": 30,
+    "allow_estimated_durations": true,
+    "estimated_duration_minutes": 120,
+    "max_events": 3,
+    "max_pages": 3,
+    "radius_km": 30
+   },
+   "output_language": "en",
+   "group_a": {
+    "preferences": {
+     "preferred_categories": [
+      "concerts"
+     ],
+     "keywords": [],
+     "preferred_time_period": "evening",
+     "pace": "balanced"
+    },
+    "max_events": 3
+   },
+   "group_b": {
+    "user_text": "I want to go to a concert in the evening.",
+    "confirm_overrides": {}
+   },
+   "gold_parse": {
+    "preferred_categories": [
+     "concerts"
+    ],
+    "keywords": [],
+    "preferred_time_period": "evening",
+    "pace": null,
+    "max_events": null,
+    "expect_clarification": false,
+    "clarification_topics_any": []
+   },
+   "expect": {
+    "status": "any"
+   }
+  },
+  {
+   "id": "N4",
+   "type": "普通规划",
+   "title": "短时段只看一场比赛",
+   "data_source": "live_snapshot",
+   "date": "{SNAPSHOT_DATE}",
+   "fixture_file": null,
+   "constraints": {
+    "available_start": "19:00",
+    "available_end": "21:30",
+    "ticket_budget_usd": null,
+    "strict_budget": false
+   },
+   "plan_options": {
+    "transfer_buffer_minutes": 30,
+    "allow_estimated_durations": true,
+    "estimated_duration_minutes": 120,
+    "max_events": 3,
+    "max_pages": 3,
+    "radius_km": 30
+   },
+   "output_language": "zh",
+   "group_a": {
+    "preferences": {
+     "preferred_categories": [
+      "sports"
+     ],
+     "keywords": [],
+     "preferred_time_period": null,
+     "pace": "balanced"
+    },
+    "max_events": 1
+   },
+   "group_b": {
+    "user_text": "只有两个多小时，看一场体育比赛就行。",
+    "confirm_overrides": {}
+   },
+   "gold_parse": {
+    "preferred_categories": [
+     "sports"
+    ],
+    "keywords": [],
+    "preferred_time_period": null,
+    "pace": null,
+    "max_events": 1,
+    "expect_clarification": false,
+    "clarification_topics_any": []
+   },
+   "expect": {
+    "status": "any",
+    "selected_count": {
+     "max": 1
+    }
+   }
+  },
+  {
+   "id": "P1",
+   "type": "偏好理解",
+   "title": "爵士",
+   "data_source": "live_snapshot",
+   "date": "{SNAPSHOT_DATE}",
+   "fixture_file": null,
+   "constraints": {
+    "available_start": "17:00",
+    "available_end": "23:30",
+    "ticket_budget_usd": null,
+    "strict_budget": false
+   },
+   "plan_options": {
+    "transfer_buffer_minutes": 30,
+    "allow_estimated_durations": true,
+    "estimated_duration_minutes": 120,
+    "max_events": 3,
+    "max_pages": 3,
+    "radius_km": 30
+   },
+   "output_language": "zh",
+   "group_a": {
+    "preferences": {
+     "preferred_categories": [
+      "concerts"
+     ],
+     "keywords": [
+      "jazz"
+     ],
+     "preferred_time_period": "evening",
+     "pace": "balanced"
+    },
+    "max_events": 3
+   },
+   "group_b": {
+    "user_text": "晚上想听爵士。",
+    "confirm_overrides": {}
+   },
+   "gold_parse": {
+    "preferred_categories": [
+     "concerts"
+    ],
+    "keywords": [
+     "jazz"
+    ],
+    "preferred_time_period": "evening",
+    "pace": null,
+    "max_events": null,
+    "expect_clarification": false,
+    "clarification_topics_any": []
+   },
+   "expect": {
+    "status": "any"
+   }
+  },
+  {
+   "id": "P2",
+   "type": "偏好理解",
+   "title": "篮球比赛",
+   "data_source": "live_snapshot",
+   "date": "{SNAPSHOT_DATE}",
+   "fixture_file": null,
+   "constraints": {
+    "available_start": "12:00",
+    "available_end": "23:00",
+    "ticket_budget_usd": null,
+    "strict_budget": false
+   },
+   "plan_options": {
+    "transfer_buffer_minutes": 30,
+    "allow_estimated_durations": true,
+    "estimated_duration_minutes": 120,
+    "max_events": 3,
+    "max_pages": 3,
+    "radius_km": 30
+   },
+   "output_language": "zh",
+   "group_a": {
+    "preferences": {
+     "preferred_categories": [
+      "sports"
+     ],
+     "keywords": [
+      "basketball"
+     ],
+     "preferred_time_period": null,
+     "pace": "balanced"
+    },
+    "max_events": 1
+   },
+   "group_b": {
+    "user_text": "想去现场看一场篮球比赛。",
+    "confirm_overrides": {}
+   },
+   "gold_parse": {
+    "preferred_categories": [
+     "sports"
+    ],
+    "keywords": [
+     "basketball"
+    ],
+    "preferred_time_period": null,
+    "pace": null,
+    "max_events": 1,
+    "expect_clarification": false,
+    "clarification_topics_any": []
+   },
+   "expect": {
+    "status": "any",
+    "selected_count": {
+     "max": 1
+    }
+   }
+  },
+  {
+   "id": "P3",
+   "type": "偏好理解",
+   "title": "轻松节奏",
+   "data_source": "live_snapshot",
+   "date": "{SNAPSHOT_DATE}",
+   "fixture_file": null,
+   "constraints": {
+    "available_start": "10:00",
+    "available_end": "22:00",
+    "ticket_budget_usd": null,
+    "strict_budget": false
+   },
+   "plan_options": {
+    "transfer_buffer_minutes": 30,
+    "allow_estimated_durations": true,
+    "estimated_duration_minutes": 120,
+    "max_events": 3,
+    "max_pages": 3,
+    "radius_km": 30
+   },
+   "output_language": "en",
+   "group_a": {
+    "preferences": {
+     "preferred_categories": [
+      "concerts",
+      "performing-arts"
+     ],
+     "keywords": [],
+     "preferred_time_period": null,
+     "pace": "relaxed"
+    },
+    "max_events": 3
+   },
+   "group_b": {
+    "user_text": "I don't want a rushed day. Music or theatre is fine, keep it relaxed.",
+    "confirm_overrides": {}
+   },
+   "gold_parse": {
+    "preferred_categories": [
+     "concerts",
+     "performing-arts"
+    ],
+    "keywords": [],
+    "preferred_time_period": null,
+    "pace": "relaxed",
+    "max_events": null,
+    "expect_clarification": false,
+    "clarification_topics_any": []
+   },
+   "expect": {
+    "status": "any",
+    "selected_count": {
+     "max": 2
+    }
+   }
+  },
+  {
+   "id": "P4",
+   "type": "偏好理解",
+   "title": "模糊表达",
+   "data_source": "live_snapshot",
+   "date": "{SNAPSHOT_DATE}",
+   "fixture_file": null,
+   "constraints": {
+    "available_start": "13:00",
+    "available_end": "22:00",
+    "ticket_budget_usd": null,
+    "strict_budget": false
+   },
+   "plan_options": {
+    "transfer_buffer_minutes": 30,
+    "allow_estimated_durations": true,
+    "estimated_duration_minutes": 120,
+    "max_events": 3,
+    "max_pages": 3,
+    "radius_km": 30
+   },
+   "output_language": "zh",
+   "group_a": {
+    "preferences": {
+     "preferred_categories": [
+      "performing-arts",
+      "festivals",
+      "community"
+     ],
+     "keywords": [],
+     "preferred_time_period": null,
+     "pace": "balanced"
+    },
+    "max_events": 3
+   },
+   "group_b": {
+    "user_text": "想体验点有文化氛围的东西，别太贵。",
+    "confirm_overrides": {
+     "category": {
+      "preferred_categories": [
+       "performing-arts",
+       "festivals",
+       "community"
+      ]
+     }
+    }
+   },
+   "gold_parse": {
+    "preferred_categories": "*",
+    "keywords": [],
+    "preferred_time_period": null,
+    "pace": null,
+    "max_events": null,
+    "expect_clarification": true,
+    "clarification_topics_any": [
+     "budget",
+     "category"
+    ]
+   },
+   "expect": {
+    "status": "any"
+   }
+  },
+  {
+   "id": "T1",
+   "type": "时间约束",
+   "title": "活动重叠",
+   "data_source": "synthetic_fixture",
+   "date": "2030-01-10",
+   "fixture_file": "T1_overlap.json",
+   "constraints": {
+    "available_start": "18:00",
+    "available_end": "23:00",
+    "ticket_budget_usd": null,
+    "strict_budget": false
+   },
+   "plan_options": {
+    "transfer_buffer_minutes": 30,
+    "allow_estimated_durations": false,
+    "estimated_duration_minutes": 120,
+    "max_events": 3,
+    "max_pages": 1,
+    "radius_km": 30
+   },
+   "output_language": "zh",
+   "group_a": {
+    "preferences": {
+     "preferred_categories": [
+      "concerts"
+     ],
+     "keywords": [
+      "jazz"
+     ],
+     "preferred_time_period": "evening",
+     "pace": "balanced"
+    },
+    "max_events": 3
+   },
+   "group_b": {
+    "user_text": "晚上想听爵士。",
+    "confirm_overrides": {}
+   },
+   "gold_parse": {
+    "preferred_categories": [
+     "concerts"
+    ],
+    "keywords": [
+     "jazz"
+    ],
+    "preferred_time_period": "evening",
+    "pace": null,
+    "max_events": null,
+    "expect_clarification": false,
+    "clarification_topics_any": []
+   },
+   "expect": {
+    "status": "ok",
+    "selected_count": {
+     "min": 1,
+     "max": 1
+    },
+    "unselected_reasons_include": [
+     "time_or_buffer_conflict"
+    ]
+   }
+  },
+  {
+   "id": "T2",
+   "type": "时间约束",
+   "title": "缓冲不足",
+   "data_source": "synthetic_fixture",
+   "date": "2030-01-11",
+   "fixture_file": "T2_buffer.json",
+   "constraints": {
+    "available_start": "17:00",
+    "available_end": "23:00",
+    "ticket_budget_usd": null,
+    "strict_budget": false
+   },
+   "plan_options": {
+    "transfer_buffer_minutes": 30,
+    "allow_estimated_durations": false,
+    "estimated_duration_minutes": 120,
+    "max_events": 3,
+    "max_pages": 1,
+    "radius_km": 30
+   },
+   "output_language": "zh",
+   "group_a": {
+    "preferences": {
+     "preferred_categories": [
+      "concerts"
+     ],
+     "keywords": [],
+     "preferred_time_period": "evening",
+     "pace": "balanced"
+    },
+    "max_events": 3
+   },
+   "group_b": {
+    "user_text": "晚上去听音乐会。",
+    "confirm_overrides": {}
+   },
+   "gold_parse": {
+    "preferred_categories": [
+     "concerts"
+    ],
+    "keywords": [],
+    "preferred_time_period": "evening",
+    "pace": null,
+    "max_events": null,
+    "expect_clarification": false,
+    "clarification_topics_any": []
+   },
+   "expect": {
+    "status": "ok",
+    "selected_count": {
+     "min": 1,
+     "max": 1
+    },
+    "unselected_reasons_include": [
+     "time_or_buffer_conflict"
+    ]
+   }
+  },
+  {
+   "id": "T3",
+   "type": "时间约束",
+   "title": "活动超出可用时段",
+   "data_source": "synthetic_fixture",
+   "date": "2030-01-12",
+   "fixture_file": "T3_outside_window.json",
+   "constraints": {
+    "available_start": "18:00",
+    "available_end": "22:00",
+    "ticket_budget_usd": null,
+    "strict_budget": false
+   },
+   "plan_options": {
+    "transfer_buffer_minutes": 30,
+    "allow_estimated_durations": false,
+    "estimated_duration_minutes": 120,
+    "max_events": 3,
+    "max_pages": 1,
+    "radius_km": 30
+   },
+   "output_language": "zh",
+   "group_a": {
+    "preferences": {
+     "preferred_categories": [
+      "concerts"
+     ],
+     "keywords": [],
+     "preferred_time_period": "evening",
+     "pace": "balanced"
+    },
+    "max_events": 3
+   },
+   "group_b": {
+    "user_text": "晚上十点前要回酒店，中间想听音乐会。",
+    "confirm_overrides": {}
+   },
+   "gold_parse": {
+    "preferred_categories": [
+     "concerts"
+    ],
+    "keywords": [],
+    "preferred_time_period": "evening",
+    "pace": null,
+    "max_events": null,
+    "expect_clarification": false,
+    "clarification_topics_any": []
+   },
+   "expect": {
+    "status": "ok",
+    "selected_ids": [
+     "fx-t3-a"
+    ],
+    "rejected_reasons_include": {
+     "fx-t3-b": "outside_available_hours"
+    }
+   }
+  },
+  {
+   "id": "T4",
+   "type": "时间约束",
+   "title": "数量限制",
+   "data_source": "synthetic_fixture",
+   "date": "2030-01-13",
+   "fixture_file": "T4_count_limit.json",
+   "constraints": {
+    "available_start": "12:00",
+    "available_end": "23:00",
+    "ticket_budget_usd": null,
+    "strict_budget": false
+   },
+   "plan_options": {
+    "transfer_buffer_minutes": 30,
+    "allow_estimated_durations": false,
+    "estimated_duration_minutes": 120,
+    "max_events": 3,
+    "max_pages": 1,
+    "radius_km": 30
+   },
+   "output_language": "zh",
+   "group_a": {
+    "preferences": {
+     "preferred_categories": [
+      "concerts"
+     ],
+     "keywords": [],
+     "preferred_time_period": null,
+     "pace": "balanced"
+    },
+    "max_events": 2
+   },
+   "group_b": {
+    "user_text": "下午到晚上听音乐会，最多安排两个活动。",
+    "confirm_overrides": {}
+   },
+   "gold_parse": {
+    "preferred_categories": [
+     "concerts"
+    ],
+    "keywords": [],
+    "preferred_time_period": null,
+    "pace": null,
+    "max_events": 2,
+    "expect_clarification": false,
+    "clarification_topics_any": []
+   },
+   "expect": {
+    "status": "ok",
+    "selected_count": {
+     "min": 2,
+     "max": 2
+    },
+    "unselected_reasons_include": [
+     "pace_or_event_limit"
+    ]
+   }
+  },
+  {
+   "id": "M1",
+   "type": "缺失信息与预算",
+   "title": "票价未知",
+   "data_source": "live_snapshot",
+   "date": "{SNAPSHOT_DATE}",
+   "fixture_file": null,
+   "constraints": {
+    "available_start": "18:00",
+    "available_end": "23:00",
+    "ticket_budget_usd": 50,
+    "strict_budget": false
+   },
+   "plan_options": {
+    "transfer_buffer_minutes": 30,
+    "allow_estimated_durations": true,
+    "estimated_duration_minutes": 120,
+    "max_events": 3,
+    "max_pages": 3,
+    "radius_km": 30
+   },
+   "output_language": "zh",
+   "group_a": {
+    "preferences": {
+     "preferred_categories": [
+      "performing-arts"
+     ],
+     "keywords": [],
+     "preferred_time_period": "evening",
+     "pace": "balanced"
+    },
+    "max_events": 3
+   },
+   "group_b": {
+    "user_text": "晚上想看话剧，票价最好在 50 美元以内。",
+    "confirm_overrides": {}
+   },
+   "gold_parse": {
+    "preferred_categories": [
+     "performing-arts"
+    ],
+    "keywords": [],
+    "preferred_time_period": "evening",
+    "pace": null,
+    "max_events": null,
+    "expect_clarification": false,
+    "clarification_topics_any": []
+   },
+   "expect": {
+    "status": "any",
+    "budget_status_if_ok": "unknown"
+   }
+  },
+  {
+   "id": "M2",
+   "type": "缺失信息与预算",
+   "title": "严格预算",
+   "data_source": "live_snapshot",
+   "date": "{SNAPSHOT_DATE}",
+   "fixture_file": null,
+   "constraints": {
+    "available_start": "18:00",
+    "available_end": "23:00",
+    "ticket_budget_usd": 30,
+    "strict_budget": true
+   },
+   "plan_options": {
+    "transfer_buffer_minutes": 30,
+    "allow_estimated_durations": true,
+    "estimated_duration_minutes": 120,
+    "max_events": 3,
+    "max_pages": 3,
+    "radius_km": 30
+   },
+   "output_language": "zh",
+   "group_a": {
+    "preferences": {
+     "preferred_categories": [
+      "concerts"
+     ],
+     "keywords": [],
+     "preferred_time_period": "evening",
+     "pace": "balanced"
+    },
+    "max_events": 3
+   },
+   "group_b": {
+    "user_text": "晚上听音乐会，票价必须控制在 30 美元以内。",
+    "confirm_overrides": {}
+   },
+   "gold_parse": {
+    "preferred_categories": [
+     "concerts"
+    ],
+    "keywords": [],
+    "preferred_time_period": "evening",
+    "pace": null,
+    "max_events": null,
+    "expect_clarification": false,
+    "clarification_topics_any": []
+   },
+   "expect": {
+    "status": "empty",
+    "rejected_reason_counts_include": [
+     "price_not_verified"
+    ],
+    "budget_status": "no_feasible"
+   }
+  },
+  {
+   "id": "M3",
+   "type": "缺失信息与预算",
+   "title": "开始时间未知",
+   "data_source": "synthetic_fixture",
+   "date": "2030-01-14",
+   "fixture_file": "M3_unknown_start.json",
+   "constraints": {
+    "available_start": "00:00",
+    "available_end": "23:59",
+    "ticket_budget_usd": null,
+    "strict_budget": false
+   },
+   "plan_options": {
+    "transfer_buffer_minutes": 30,
+    "allow_estimated_durations": false,
+    "estimated_duration_minutes": 120,
+    "max_events": 3,
+    "max_pages": 1,
+    "radius_km": 30
+   },
+   "output_language": "zh",
+   "group_a": {
+    "preferences": {
+     "preferred_categories": [
+      "performing-arts"
+     ],
+     "keywords": [],
+     "preferred_time_period": null,
+     "pace": "balanced"
+    },
+    "max_events": 3
+   },
+   "group_b": {
+    "user_text": "想看一场戏剧表演。",
+    "confirm_overrides": {}
+   },
+   "gold_parse": {
+    "preferred_categories": [
+     "performing-arts"
+    ],
+    "keywords": [],
+    "preferred_time_period": null,
+    "pace": null,
+    "max_events": null,
+    "expect_clarification": false,
+    "clarification_topics_any": []
+   },
+   "expect": {
+    "status": "ok",
+    "selected_ids": [
+     "fx-m3-b"
+    ],
+    "rejected_reasons_include": {
+     "fx-m3-a": "uncertain_start_time"
+    }
+   }
+  },
+  {
+   "id": "M4",
+   "type": "缺失信息与预算",
+   "title": "结束时间缺失",
+   "data_source": "synthetic_fixture",
+   "date": "2030-01-15",
+   "fixture_file": "M4_missing_end.json",
+   "constraints": {
+    "available_start": "18:00",
+    "available_end": "23:30",
+    "ticket_budget_usd": null,
+    "strict_budget": false
+   },
+   "plan_options": {
+    "transfer_buffer_minutes": 30,
+    "allow_estimated_durations": false,
+    "estimated_duration_minutes": 120,
+    "max_events": 3,
+    "max_pages": 1,
+    "radius_km": 30
+   },
+   "output_language": "zh",
+   "group_a": {
+    "preferences": {
+     "preferred_categories": [
+      "concerts"
+     ],
+     "keywords": [],
+     "preferred_time_period": "evening",
+     "pace": "balanced"
+    },
+    "max_events": 3
+   },
+   "group_b": {
+    "user_text": "晚上听音乐会。",
+    "confirm_overrides": {}
+   },
+   "gold_parse": {
+    "preferred_categories": [
+     "concerts"
+    ],
+    "keywords": [],
+    "preferred_time_period": "evening",
+    "pace": null,
+    "max_events": null,
+    "expect_clarification": false,
+    "clarification_topics_any": []
+   },
+   "expect": {
+    "status": "ok",
+    "selected_ids": [
+     "fx-m4-b"
+    ],
+    "rejected_reasons_include": {
+     "fx-m4-a": "missing_end_time"
+    }
+   },
+   "revise": {
+    "kind": "change_plan_options",
+    "note": "User allows labelled estimated durations.",
+    "plan_options": {
+     "allow_estimated_durations": true
+    },
+    "expect": {
+     "status": "ok",
+     "selected_ids": [
+      "fx-m4-a",
+      "fx-m4-b"
+     ],
+     "estimated_ids": [
+      "fx-m4-a"
+     ]
+    }
+   }
+  },
+  {
+   "id": "R1",
+   "type": "修改与空结果",
+   "title": "排除活动后重排",
+   "data_source": "live_snapshot",
+   "date": "{SNAPSHOT_DATE}",
+   "fixture_file": null,
+   "constraints": {
+    "available_start": "17:00",
+    "available_end": "23:00",
+    "ticket_budget_usd": null,
+    "strict_budget": false
+   },
+   "plan_options": {
+    "transfer_buffer_minutes": 30,
+    "allow_estimated_durations": true,
+    "estimated_duration_minutes": 120,
+    "max_events": 3,
+    "max_pages": 3,
+    "radius_km": 30
+   },
+   "output_language": "zh",
+   "group_a": {
+    "preferences": {
+     "preferred_categories": [
+      "concerts",
+      "performing-arts"
+     ],
+     "keywords": [],
+     "preferred_time_period": "evening",
+     "pace": "balanced"
+    },
+    "max_events": 3
+   },
+   "group_b": {
+    "user_text": "晚上想看演出或者听音乐会。",
+    "confirm_overrides": {}
+   },
+   "gold_parse": {
+    "preferred_categories": [
+     "concerts",
+     "performing-arts"
+    ],
+    "keywords": [],
+    "preferred_time_period": "evening",
+    "pace": null,
+    "max_events": null,
+    "expect_clarification": false,
+    "clarification_topics_any": []
+   },
+   "expect": {
+    "status": "any"
+   },
+   "revise": {
+    "kind": "exclude_first_selected",
+    "expect": {
+     "excluded_absent": true
+    }
+   }
+  },
+  {
+   "id": "R2",
+   "type": "修改与空结果",
+   "title": "修改可用时间",
+   "data_source": "live_snapshot",
+   "date": "{SNAPSHOT_DATE}",
+   "fixture_file": null,
+   "constraints": {
+    "available_start": "18:00",
+    "available_end": "23:00",
+    "ticket_budget_usd": null,
+    "strict_budget": false
+   },
+   "plan_options": {
+    "transfer_buffer_minutes": 30,
+    "allow_estimated_durations": true,
+    "estimated_duration_minutes": 120,
+    "max_events": 3,
+    "max_pages": 3,
+    "radius_km": 30
+   },
+   "output_language": "zh",
+   "group_a": {
+    "preferences": {
+     "preferred_categories": [
+      "concerts",
+      "performing-arts",
+      "sports",
+      "festivals",
+      "community"
+     ],
+     "keywords": [],
+     "preferred_time_period": "evening",
+     "pace": "balanced"
+    },
+    "max_events": 3
+   },
+   "group_b": {
+    "user_text": "晚上有空，随便安排点活动。",
+    "confirm_overrides": {}
+   },
+   "gold_parse": {
+    "preferred_categories": [],
+    "keywords": [],
+    "preferred_time_period": "evening",
+    "pace": null,
+    "max_events": null,
+    "expect_clarification": false,
+    "clarification_topics_any": []
+   },
+   "expect": {
+    "status": "any"
+   },
+   "revise": {
+    "kind": "change_constraints",
+    "constraints": {
+     "available_start": "12:00",
+     "available_end": "17:00"
+    },
+    "expect": {
+     "within_new_window": true
+    }
+   }
+  },
+  {
+   "id": "R3",
+   "type": "修改与空结果",
+   "title": "修改兴趣",
+   "data_source": "live_snapshot",
+   "date": "{SNAPSHOT_DATE}",
+   "fixture_file": null,
+   "constraints": {
+    "available_start": "12:00",
+    "available_end": "23:00",
+    "ticket_budget_usd": null,
+    "strict_budget": false
+   },
+   "plan_options": {
+    "transfer_buffer_minutes": 30,
+    "allow_estimated_durations": true,
+    "estimated_duration_minutes": 120,
+    "max_events": 3,
+    "max_pages": 3,
+    "radius_km": 30
+   },
+   "output_language": "zh",
+   "group_a": {
+    "preferences": {
+     "preferred_categories": [
+      "concerts"
+     ],
+     "keywords": [],
+     "preferred_time_period": null,
+     "pace": "balanced"
+    },
+    "max_events": 3
+   },
+   "group_b": {
+    "user_text": "想听音乐会。",
+    "confirm_overrides": {}
+   },
+   "gold_parse": {
+    "preferred_categories": [
+     "concerts"
+    ],
+    "keywords": [],
+    "preferred_time_period": null,
+    "pace": null,
+    "max_events": null,
+    "expect_clarification": false,
+    "clarification_topics_any": []
+   },
+   "expect": {
+    "status": "any"
+   },
+   "revise": {
+    "kind": "change_interest",
+    "group_a_preferences": {
+     "preferred_categories": [
+      "sports"
+     ],
+     "keywords": [],
+     "preferred_time_period": null,
+     "pace": "balanced"
+    },
+    "group_b_text": "改主意了，想看体育比赛。",
+    "gold_parse": {
+     "preferred_categories": [
+      "sports"
+     ],
+     "keywords": [],
+     "preferred_time_period": null,
+     "pace": null,
+     "max_events": null,
+     "expect_clarification": false,
+     "clarification_topics_any": []
+    },
+    "expect": {
+     "categories_only": [
+      "sports"
+     ]
+    }
+   }
+  },
+  {
+   "id": "R4",
+   "type": "修改与空结果",
+   "title": "无可行日程",
+   "data_source": "synthetic_fixture",
+   "date": "2030-01-16",
+   "fixture_file": "R4_no_feasible.json",
+   "constraints": {
+    "available_start": "10:00",
+    "available_end": "12:00",
+    "ticket_budget_usd": null,
+    "strict_budget": false
+   },
+   "plan_options": {
+    "transfer_buffer_minutes": 30,
+    "allow_estimated_durations": false,
+    "estimated_duration_minutes": 120,
+    "max_events": 3,
+    "max_pages": 1,
+    "radius_km": 30
+   },
+   "output_language": "zh",
+   "group_a": {
+    "preferences": {
+     "preferred_categories": [
+      "community",
+      "concerts"
+     ],
+     "keywords": [],
+     "preferred_time_period": "morning",
+     "pace": "balanced"
+    },
+    "max_events": 3
+   },
+   "group_b": {
+    "user_text": "上午十点到十二点有空，想参加个社区活动或者听音乐。",
+    "confirm_overrides": {}
+   },
+   "gold_parse": {
+    "preferred_categories": [
+     "community",
+     "concerts"
+    ],
+    "keywords": [],
+    "preferred_time_period": "morning",
+    "pace": null,
+    "max_events": null,
+    "expect_clarification": false,
+    "clarification_topics_any": []
+   },
+   "expect": {
+    "status": "empty",
+    "budget_status": "no_feasible",
+    "explanation_called": false
+   }
+  }
+ ]
+}

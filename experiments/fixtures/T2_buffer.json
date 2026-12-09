@@ -1,0 +1,51 @@
+{
+ "meta": {
+  "data_mode": "synthetic_fixture",
+  "date": "2030-01-11",
+  "timezone": "America/New_York",
+  "radius_km": 50,
+  "fetched_at": null,
+  "purpose": "Second concert starts 15 minutes after the first ends (buffer is 30).",
+  "note": "All events are fictional test fixtures. Never count them as real event data."
+ },
+ "events": [
+  {
+   "id": "fx-t2-a",
+   "source_event_id": "fx-t2-a",
+   "source": "Synthetic fixture",
+   "title": "Synthetic Early Concert",
+   "category": "concerts",
+   "description": "Fictional early concert.",
+   "start_local": "2030-01-11T18:00:00-05:00",
+   "end_local": "2030-01-11T19:30:00-05:00",
+   "timezone": "America/New_York",
+   "venue": "Synthetic Hall",
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "time_confidence": "as_reported_by_provider",
+   "price": null,
+   "price_status": "unavailable",
+   "source_url": null
+  },
+  {
+   "id": "fx-t2-b",
+   "source_event_id": "fx-t2-b",
+   "source": "Synthetic fixture",
+   "title": "Synthetic Second Concert",
+   "category": "concerts",
+   "description": "Fictional second concert.",
+   "start_local": "2030-01-11T19:45:00-05:00",
+   "end_local": "2030-01-11T21:15:00-05:00",
+   "timezone": "America/New_York",
+   "venue": "Synthetic Hall",
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "time_confidence": "as_reported_by_provider",
+   "price": null,
+   "price_status": "unavailable",
+   "source_url": null
+  }
+ ]
+}

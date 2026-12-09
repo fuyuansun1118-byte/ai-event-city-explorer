@@ -115,6 +115,10 @@ python scripts/llm_usage_report.py                                              
 
 Requires `OPENAI_API_KEY` and `OPENAI_MODEL` in `.env`. `LLM_MODE=fixture` returns clearly labelled test data for UI development without a key; never use it for evaluation. Contract, rules and error codes: `docs/05_LLM_MODULE_ZH.md`.
 
+## Experiments (branch `feature/experiments`)
+
+20 scenarios (`experiments/scenarios.json`), fixed event snapshots (`scripts/capture_snapshot.py`, replayed via `EVENT_SNAPSHOT_PATHS`), and an A/B runner (`scripts/run_experiment.py`) that exports per-run JSONL, summary CSVs and a manual review sheet. Group A = structured input + rule planner, no LLM; group B = LLM parsing + confirmation + same planner + LLM explanation, on the same snapshot. Design and run instructions: `docs/06_EXPERIMENT_ZH.md`.
+
 ## Next work
 
 1. LLM teammate: implement preference parsing and explanation, following `contracts/` and `docs/04_PLANNING_AND_LLM_HANDOFF_ZH.md`.

@@ -1,0 +1,11 @@
+# Experiment mode: the API replays saved event files instead of calling PredictHQ.
+#   EVENT_SNAPSHOT_FILE=live_2026-12-12_20261209_170000.json \
+#   docker compose -f compose.yaml -f compose.experiment.yaml up --build
+# The file must be in evaluation/private/snapshots/. Synthetic fixtures are always mounted.
+services:
+  api:
+    environment:
+      EVENT_SNAPSHOT_PATHS: /code/experiments/fixtures,/code/evaluation/private/snapshots/${EVENT_SNAPSHOT_FILE:?set EVENT_SNAPSHOT_FILE to a file in evaluation/private/snapshots}
+    volumes:
+      - ./experiments/fixtures:/code/experiments/fixtures:ro
+      - ./evaluation/private/snapshots:/code/evaluation/private/snapshots:ro

@@ -1,0 +1,51 @@
+{
+ "meta": {
+  "data_mode": "synthetic_fixture",
+  "date": "2030-01-15",
+  "timezone": "America/New_York",
+  "radius_km": 50,
+  "fetched_at": null,
+  "purpose": "One concert has no end time.",
+  "note": "All events are fictional test fixtures. Never count them as real event data."
+ },
+ "events": [
+  {
+   "id": "fx-m4-a",
+   "source_event_id": "fx-m4-a",
+   "source": "Synthetic fixture",
+   "title": "Synthetic No-End Concert",
+   "category": "concerts",
+   "description": "Fictional concert without an end time.",
+   "start_local": "2030-01-15T19:00:00-05:00",
+   "end_local": null,
+   "timezone": "America/New_York",
+   "venue": "Synthetic Hall",
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "time_confidence": "as_reported_by_provider",
+   "price": null,
+   "price_status": "unavailable",
+   "source_url": null
+  },
+  {
+   "id": "fx-m4-b",
+   "source_event_id": "fx-m4-b",
+   "source": "Synthetic fixture",
+   "title": "Synthetic Late Concert",
+   "category": "concerts",
+   "description": "Fictional late concert.",
+   "start_local": "2030-01-15T22:00:00-05:00",
+   "end_local": "2030-01-15T23:00:00-05:00",
+   "timezone": "America/New_York",
+   "venue": "Synthetic Hall",
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "time_confidence": "as_reported_by_provider",
+   "price": null,
+   "price_status": "unavailable",
+   "source_url": null
+  }
+ ]
+}

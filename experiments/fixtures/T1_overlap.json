@@ -1,0 +1,51 @@
+{
+ "meta": {
+  "data_mode": "synthetic_fixture",
+  "date": "2030-01-10",
+  "timezone": "America/New_York",
+  "radius_km": 50,
+  "fetched_at": null,
+  "purpose": "Two jazz concerts that overlap in time.",
+  "note": "All events are fictional test fixtures. Never count them as real event data."
+ },
+ "events": [
+  {
+   "id": "fx-t1-a",
+   "source_event_id": "fx-t1-a",
+   "source": "Synthetic fixture",
+   "title": "Synthetic Jazz Quartet",
+   "category": "concerts",
+   "description": "Fictional jazz quartet.",
+   "start_local": "2030-01-10T19:00:00-05:00",
+   "end_local": "2030-01-10T21:00:00-05:00",
+   "timezone": "America/New_York",
+   "venue": "Synthetic Hall",
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "time_confidence": "as_reported_by_provider",
+   "price": null,
+   "price_status": "unavailable",
+   "source_url": null
+  },
+  {
+   "id": "fx-t1-b",
+   "source_event_id": "fx-t1-b",
+   "source": "Synthetic fixture",
+   "title": "Synthetic Late Jazz Set",
+   "category": "concerts",
+   "description": "Fictional jazz set.",
+   "start_local": "2030-01-10T20:00:00-05:00",
+   "end_local": "2030-01-10T22:00:00-05:00",
+   "timezone": "America/New_York",
+   "venue": "Synthetic Hall",
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "time_confidence": "as_reported_by_provider",
+   "price": null,
+   "price_status": "unavailable",
+   "source_url": null
+  }
+ ]
+}

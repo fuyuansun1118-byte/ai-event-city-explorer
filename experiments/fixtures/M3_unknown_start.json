@@ -1,0 +1,51 @@
+{
+ "meta": {
+  "data_mode": "synthetic_fixture",
+  "date": "2030-01-14",
+  "timezone": "America/New_York",
+  "radius_km": 50,
+  "fetched_at": null,
+  "purpose": "One event has a midnight placeholder start (time may be unknown).",
+  "note": "All events are fictional test fixtures. Never count them as real event data."
+ },
+ "events": [
+  {
+   "id": "fx-m3-a",
+   "source_event_id": "fx-m3-a",
+   "source": "Synthetic fixture",
+   "title": "Synthetic Unknown-Time Show",
+   "category": "performing-arts",
+   "description": "Fictional show; provider time unknown.",
+   "start_local": "2030-01-14T00:00:00-05:00",
+   "end_local": "2030-01-14T02:00:00-05:00",
+   "timezone": "America/New_York",
+   "venue": "Synthetic Hall",
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "time_confidence": "time_may_be_unknown",
+   "price": null,
+   "price_status": "unavailable",
+   "source_url": null
+  },
+  {
+   "id": "fx-m3-b",
+   "source_event_id": "fx-m3-b",
+   "source": "Synthetic fixture",
+   "title": "Synthetic Evening Play",
+   "category": "performing-arts",
+   "description": "Fictional play.",
+   "start_local": "2030-01-14T20:00:00-05:00",
+   "end_local": "2030-01-14T21:30:00-05:00",
+   "timezone": "America/New_York",
+   "venue": "Synthetic Hall",
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "time_confidence": "as_reported_by_provider",
+   "price": null,
+   "price_status": "unavailable",
+   "source_url": null
+  }
+ ]
+}

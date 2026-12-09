@@ -1,0 +1,51 @@
+{
+ "meta": {
+  "data_mode": "synthetic_fixture",
+  "date": "2030-01-16",
+  "timezone": "America/New_York",
+  "radius_km": 50,
+  "fetched_at": null,
+  "purpose": "Only events outside the morning window, plus one that overruns it.",
+  "note": "All events are fictional test fixtures. Never count them as real event data."
+ },
+ "events": [
+  {
+   "id": "fx-r4-a",
+   "source_event_id": "fx-r4-a",
+   "source": "Synthetic fixture",
+   "title": "Synthetic Overrunning Morning Talk",
+   "category": "community",
+   "description": "Fictional talk that overruns noon.",
+   "start_local": "2030-01-16T10:30:00-05:00",
+   "end_local": "2030-01-16T13:00:00-05:00",
+   "timezone": "America/New_York",
+   "venue": "Synthetic Hall",
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "time_confidence": "as_reported_by_provider",
+   "price": null,
+   "price_status": "unavailable",
+   "source_url": null
+  },
+  {
+   "id": "fx-r4-b",
+   "source_event_id": "fx-r4-b",
+   "source": "Synthetic fixture",
+   "title": "Synthetic Evening Concert",
+   "category": "concerts",
+   "description": "Fictional evening concert.",
+   "start_local": "2030-01-16T19:00:00-05:00",
+   "end_local": "2030-01-16T21:00:00-05:00",
+   "timezone": "America/New_York",
+   "venue": "Synthetic Hall",
+   "address": null,
+   "latitude": null,
+   "longitude": null,
+   "time_confidence": "as_reported_by_provider",
+   "price": null,
+   "price_status": "unavailable",
+   "source_url": null
+  }
+ ]
+}

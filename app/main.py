@@ -1,7 +1,7 @@
 """PredictHQ search, deterministic single-day planning, and grounded LLM preferences/explanations."""
 from fastapi import FastAPI
 from app.config import credential_status
-from app.events import router as events_router
+from app.events import get_event_service, router as events_router
 from app.planner import router as planner_router
 from app.llm import install_error_handlers, router as llm_router
 
@@ -27,3 +27,21 @@ app.include_router(events_router)
 app.include_router(planner_router)
 app.include_router(llm_router)
 install_error_handlers(app)
+
+
+# Reproducible experiments: replay saved event files instead of calling PredictHQ.
+from app.snapshot import SnapshotEventService, snapshot_paths_from_env  # noqa: E402
+
+_snapshot_paths = snapshot_paths_from_env()
+if _snapshot_paths:
+    _snapshot_service = SnapshotEventService(_snapshot_paths)
+    app.dependency_overrides[get_event_service] = lambda: _snapshot_service
+
+
+@app.get('/experiment/status')
+def experiment_status():
+    """Which event data /events and /plan are using right now (live provider or saved snapshots)."""
+    if not _snapshot_paths:
+        return {'event_source': 'live_predicthq', 'snapshots': []}
+    return {'event_source': 'snapshot_replay', 'snapshots': _snapshot_service.describe()}
+
