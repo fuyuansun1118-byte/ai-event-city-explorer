@@ -9,6 +9,7 @@ Repository: https://github.com/fuyuansun1118-byte/ai-event-city-explorer
 - FastAPI `GET /events`: date, category, keyword, radius and bounded pagination.
 - FastAPI `POST /plan`: provider retrieval, hard time checks, fixed buffers, opt-in estimated end times, missing-price rules, pace caps and excluded-ID revision.
 - Downloadable `llm_context` and synthetic JSON contracts for the teammate implementing explanations.
+- FastAPI `POST /llm/preferences` and `POST /llm/explanations` (branch `feature/llm`): OpenAI turns free text into soft preferences plus clarification questions without touching constraints, and explains `/plan`'s validated `llm_context` using only selected event IDs. Caveat warnings come from data, invented links/prices/times are rejected, and per-request token usage is logged. See `docs/05_LLM_MODULE_ZH.md`.
 - Normalized event IDs, titles, categories, local times, available venues/addresses and coordinates.
 - Five-minute per-process cache (up to 128 query pages), isolated when the token changes.
 - Streamlit search page displaying real backend results and a JSON download.
@@ -103,6 +104,16 @@ Replace the date with today or a future date. At most 5 pages of 50 records are 
 The deterministic greedy heuristic prioritizes keyword matches and a soft time-period preference, then earlier finishing activities. It is not an optimal or AI schedule. Unknown starts are excluded; estimates require opt-in. Relaxed pace adds 30 minutes to the requested buffer and caps selections at 2; balanced at 3, busy at 6. Conflicts and gaps use UTC elapsed time to handle daylight-saving transitions. Actual travel, booking and ticket availability are not verified.
 
 `budget_verified=false` and `total_ticket_cost_usd=null` mean exactly that costs are unknown. Strict mode with the current unpriced PredictHQ records correctly produces an empty plan. No paid LLM request is needed.
+
+## LLM module
+
+```sh
+python scripts/llm_live_demo.py --text "evening jazz, relaxed pace"   # real LLM calls only (no PredictHQ needed)
+python scripts/llm_live_demo.py --with-plan --date YYYY-MM-DD           # full pipeline incl. PredictHQ + /plan
+python scripts/llm_usage_report.py                                                       # token usage by model/task
+```
+
+Requires `OPENAI_API_KEY` and `OPENAI_MODEL` in `.env`. `LLM_MODE=fixture` returns clearly labelled test data for UI development without a key; never use it for evaluation. Contract, rules and error codes: `docs/05_LLM_MODULE_ZH.md`.
 
 ## Next work
 

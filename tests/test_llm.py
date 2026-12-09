@@ -1,0 +1,347 @@
+"""LLM module tests. Every model reply here is a scripted fixture, not real model output.
+
+The explanation tests feed the real `llm_context` produced by app.planner.build_plan on
+synthetic events, so the handoff between the rule planner and the LLM module is tested end to end.
+"""
+import json
+from copy import deepcopy
+from datetime import datetime, timezone
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+
+from app.llm import (FixtureClient, LLMResult, OpenAIClient, _OutputWithUsage, fabrication_problems,
+                     get_llm_client)
+from app.main import app
+from app.planner import Constraints, PlanRequest, build_plan
+
+NOW = datetime(2026, 12, 9, 12, tzinfo=timezone.utc)
+DAY = '2026-12-10'
+CONSTRAINTS = {'date': DAY, 'available_start': '17:00', 'available_end': '23:00', 'ticket_budget_usd': 80}
+
+
+def event(eid, start, end, **kw):
+    return {'id': eid, 'source_event_id': eid, 'title': 'Synthetic ' + eid, 'description': 'Synthetic jazz fixture',
+            'category': 'concerts', 'start_local': f'{DAY}T{start}:00-05:00',
+            'end_local': f'{DAY}T{end}:00-05:00' if end else None, 'time_confidence': 'as_reported_by_provider',
+            'price': None, 'price_status': 'unavailable', 'venue': 'Fixture venue', 'source_url': None,
+            'source': 'Synthetic fixture'} | kw
+
+
+ROWS = [event('a', '18:00', '19:30'), event('b', '20:00', None), event('c', '19:00', '21:00')]
+
+
+def context(allow_estimates=True, **prefs):
+    req = PlanRequest.model_validate({'constraints': CONSTRAINTS, 'allow_estimated_durations': allow_estimates,
+                                      'transfer_buffer_minutes': 30,
+                                      'preferences': {'preferred_categories': ['concerts'], 'keywords': ['jazz'],
+                                                      'preferred_time_period': 'evening', 'pace': 'balanced'} | prefs})
+    ctx = build_plan(req, deepcopy(ROWS), {'provider': 'synthetic_test_fixture'}, now=NOW)['llm_context']
+    return ctx | {'data_mode': 'synthetic_fixture'}
+
+
+class Scripted:
+    """Returns the queued replies in order and records every call."""
+    def __init__(self, *replies):
+        self.replies, self.calls = list(replies), []
+
+    def complete(self, **kw):
+        self.calls.append(kw)
+        reply = self.replies.pop(0)
+        return LLMResult(text=reply if isinstance(reply, str) else json.dumps(reply), model='scripted-model',
+                         usage={'input_tokens': 100, 'output_tokens': 20, 'total_tokens': 120}, source='openai')
+
+
+@pytest.fixture
+def api(tmp_path, monkeypatch):
+    monkeypatch.setenv('LLM_USAGE_LOG', str(tmp_path / 'usage.jsonl'))
+    def make(client):
+        app.dependency_overrides[get_llm_client] = lambda: client
+        return TestClient(app)
+    yield make
+    app.dependency_overrides.clear()
+
+
+def prefs_reply(**kw):
+    return {'preferred_categories': ['concerts'], 'keywords': ['jazz'], 'preferred_time_period': 'evening',
+            'pace': 'relaxed', 'max_events': None, 'clarification_questions': []} | kw
+
+
+# ------------------------------------------------------------ rule 1: constraints untouched
+
+def test_preferences_echo_constraints_and_reject_model_trying_to_set_budget(api, tmp_path):
+    llm = Scripted(prefs_reply(ticket_budget_usd=500), prefs_reply())
+    r = api(llm).post('/llm/preferences', json={'user_text': '晚上想听爵士，安排轻松一点', 'constraints': CONSTRAINTS})
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d['constraints'] == Constraints(**CONSTRAINTS).model_dump(mode='json')
+    assert d['preferences'] == {'preferred_categories': ['concerts'], 'keywords': ['jazz'],
+                                'preferred_time_period': 'evening', 'pace': 'relaxed'}
+    assert d['llm']['attempts'] == 2 and d['llm']['usage']['total_tokens'] == 240
+    assert 'ticket_budget_usd' in llm.calls[1]['input_text'] and 'rejected by backend validation' in llm.calls[1]['input_text']
+    log = [json.loads(l) for l in (tmp_path / 'usage.jsonl').read_text().splitlines()]
+    assert [e['ok'] for e in log] == [False, True] and log[1]['total_tokens'] == 120
+    assert '爵士' not in (tmp_path / 'usage.jsonl').read_text()  # no user text in the cost log
+
+
+def test_preference_output_plugs_straight_into_plan_request(api):
+    d = api(Scripted(prefs_reply(max_events=2))).post(
+        '/llm/preferences', json={'user_text': 'two jazz shows', 'constraints': CONSTRAINTS}).json()
+    PlanRequest.model_validate({'constraints': d['constraints'], 'preferences': d['preferences'],
+                                'max_events': d['max_events']})
+
+
+def test_schema_has_no_constraint_fields(api):
+    llm = Scripted(prefs_reply())
+    api(llm).post('/llm/preferences', json={'user_text': 'jazz', 'constraints': CONSTRAINTS})
+    props = set(llm.calls[0]['schema']['properties'])
+    assert not props & {'date', 'available_start', 'available_end', 'ticket_budget_usd', 'strict_budget'}
+    assert '"ticket_budget_usd": 80.0' in llm.calls[0]['input_text']
+
+
+def test_model_questions_pass_through_and_backend_flags_period_outside_hours(api):
+    q = {'topic': 'budget', 'question': '按表单的 80 美元，还是文字里的 50 美元？', 'reason': '两处预算不同'}
+    llm = Scripted(prefs_reply(preferred_time_period='morning', clarification_questions=[q]))
+    d = api(llm).post('/llm/preferences', json={'user_text': '早上去，预算50', 'constraints': CONSTRAINTS}).json()
+    assert d['requires_confirmation'] and d['constraints']['ticket_budget_usd'] == 80.0
+    assert [(x['topic'], x['source']) for x in d['clarification_questions']] == [('budget', 'model'),
+                                                                                ('available_time', 'backend_rule')]
+
+
+def test_empty_categories_and_null_pace_use_planner_defaults_openly(api):
+    d = api(Scripted(prefs_reply(preferred_categories=[], pace=None))).post(
+        '/llm/preferences', json={'user_text': 'anything fun', 'constraints': CONSTRAINTS}).json()
+    assert d['defaults_applied'] == ['preferred_categories', 'pace'] and d['preferences']['pace'] == 'balanced'
+
+
+@pytest.mark.parametrize('bad', [prefs_reply(preferred_categories=['nightclubs']), prefs_reply(max_events=9), 'not json'])
+def test_invalid_output_twice_is_502(api, bad):
+    r = api(Scripted(bad, bad)).post('/llm/preferences', json={'user_text': 'x', 'constraints': CONSTRAINTS})
+    assert r.status_code == 502 and r.json()['error']['code'] == 'LLM_INVALID_OUTPUT' and r.json()['error']['retryable']
+
+
+def test_bad_constraints_rejected_before_any_model_call(api):
+    llm = Scripted()
+    bad = CONSTRAINTS | {'available_start': '23:00', 'available_end': '17:00'}
+    assert api(llm).post('/llm/preferences', json={'user_text': 'x', 'constraints': bad}).status_code == 422
+    assert llm.calls == []
+
+
+# ------------------------------------------------------------ rules 2 & 3: only explain the validated plan
+
+def good_explanation(ids=('a', 'b'), **kw):
+    return {'summary': 'An evening of jazz at a comfortable pace.',
+            'event_explanations': [{'event_id': i, 'reason': f'Jazz concert matching your evening preference ({i}).'}
+                                   for i in ids],
+            'tradeoffs': ['Only concerts were considered.']} | kw
+
+
+def test_planner_context_is_explained_and_caveats_come_from_data(api):
+    ctx = context()
+    assert ctx['validated_itinerary']['event_ids'] == ['a', 'b']   # c conflicts; b end is estimated
+    llm = Scripted(good_explanation())
+    r = api(llm).post('/llm/explanations', json=ctx)
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert [x['event_id'] for x in d['event_explanations']] == ['a', 'b'] and d['data_mode'] == 'synthetic_fixture'
+    w = ' '.join(d['warnings'])
+    assert 'ticket price is unknown' in w and '"Synthetic b": end time is an estimate' in w
+    assert 'no original listing link' in w and 'Budget compliance is not confirmed' in w
+    enum = llm.calls[0]['schema']['properties']['event_explanations']['items']['properties']['event_id']['enum']
+    assert enum == ['a', 'b']
+    sent = json.loads(llm.calls[0]['input_text'].split('\n', 1)[1])
+    assert sent['selected_events_in_order'][1]['source_end_local'] is None  # null stays null for the model
+
+
+def test_chinese_warnings(api):
+    d = api(Scripted(good_explanation())).post('/llm/explanations', json=context() | {'output_language': 'zh'}).json()
+    assert any('票价未知' in w for w in d['warnings'])
+
+
+def mutate(fn):
+    ctx = context(); fn(ctx); return ctx
+
+
+@pytest.mark.parametrize('ctx,detail', [
+    (lambda: mutate(lambda c: c['validated_itinerary'].update(items=[], event_ids=[])), 'itinerary is empty'),
+    (lambda: mutate(lambda c: c['validated_itinerary'].update(time_constraints_passed=False)), 'did not pass'),
+    (lambda: mutate(lambda c: c['validated_itinerary']['event_ids'].reverse()), 'same event_ids in the same order'),
+    (lambda: mutate(lambda c: c['eligible_events'].append(event('c', '19:00', '21:00'))), 'exactly the source records'),
+    (lambda: mutate(lambda c: c['validated_itinerary']['items'][0].update(planned_start=f'{DAY}T18:30:00-05:00')),
+     'does not match its source'),
+    (lambda: mutate(lambda c: c['validated_itinerary']['items'][1].update(end_time_estimated=False)), 'not marked estimated'),
+    (lambda: mutate(lambda c: c['validated_itinerary'].update(effective_transfer_buffer_minutes=60)), 'transfer buffer'),
+])
+def test_inconsistent_plans_are_refused_without_model_call(api, ctx, detail):
+    llm = Scripted()
+    r = api(llm).post('/llm/explanations', json=ctx())
+    assert r.status_code == 422 and detail in r.json()['error']['message'], r.text
+    assert llm.calls == []
+
+
+def test_ids_outside_itinerary_are_rejected_even_if_they_are_real_events(api):
+    bad = good_explanation(ids=('a', 'c'))
+    llm = Scripted(bad, bad)
+    assert api(llm).post('/llm/explanations', json=context()).status_code == 502
+    assert 'not in the validated itinerary: c' in llm.calls[1]['input_text']
+
+
+def test_each_selected_event_must_be_explained_once(api):
+    llm = Scripted(good_explanation(ids=('a',)), good_explanation())
+    assert api(llm).post('/llm/explanations', json=context()).json()['llm']['attempts'] == 2
+
+
+# ------------------------------------------------------------ rule 4: null means unknown
+
+@pytest.mark.parametrize('text,problem', [
+    ('Tickets at www.example.com', 'link'), ('Book via https://tickets.example/b', 'link'),
+    ('Event b costs about $30.', 'price'), ('门票 30 美元', 'price'),
+    ('b ends at 10:00 pm.', 'time'),          # 22:00 is only the planner's ESTIMATED end
+    ('b 晚上10点结束', 'time'), ('b ends at 21:15', 'time'),
+])
+def test_invented_links_prices_and_times_are_detected(text, problem):
+    problems = fabrication_problems(text, [ROWS[0], ROWS[1]], Constraints(**CONSTRAINTS))
+    assert any(problem in p for p in problems), problems
+
+
+@pytest.mark.parametrize('text', ['Starts at 6 pm.', 'Starts at 18:00, within your 80 USD budget.',
+                                  'b 晚上8点开始', 'a 晚上7点半结束', 'The price is not listed.'])
+def test_source_facts_are_allowed(text):
+    assert fabrication_problems(text, [ROWS[0], ROWS[1]], Constraints(**CONSTRAINTS)) == []
+
+
+def test_unverified_price_cannot_be_quoted_even_if_present():
+    rows = [event('x', '18:00', '19:00', price=25.0, price_status='indicative')]
+    assert fabrication_problems('About $25.', rows, Constraints(**CONSTRAINTS))
+    rows[0]['price_status'] = 'verified'
+    assert fabrication_problems('About $25.', rows, Constraints(**CONSTRAINTS)) == []
+
+
+def test_invented_time_triggers_retry(api):
+    llm = Scripted(good_explanation(summary='Wrap up around 10:00 pm.'), good_explanation())
+    d = api(llm).post('/llm/explanations', json=context()).json()
+    assert d['llm']['attempts'] == 2 and 'pm' not in d['summary']
+    assert 'states a time' in llm.calls[1]['input_text']
+
+
+# ------------------------------------------------------------ OpenAI client
+
+def openai_client(handler):
+    return OpenAIClient(lambda: httpx.Client(transport=httpx.MockTransport(handler)))
+
+
+def test_openai_request_shape_and_usage(monkeypatch):
+    monkeypatch.setenv('OPENAI_API_KEY', 'sk-synthetic-secret'); monkeypatch.setenv('OPENAI_MODEL', 'gpt-4.1-mini')
+    seen = {}
+    def handler(req):
+        seen['body'], seen['auth'] = json.loads(req.content), req.headers['Authorization']
+        return httpx.Response(200, json={'status': 'completed', 'model': 'gpt-4.1-mini-2025-04-14',
+            'output': [{'type': 'message', 'content': [{'type': 'output_text', 'text': '{"ok": true}'}]}],
+            'usage': {'input_tokens': 321, 'output_tokens': 45, 'total_tokens': 366}})
+    r = openai_client(handler).complete(task='t', instructions='i', input_text='x', schema_name='s', schema={})
+    fmt = seen['body']['text']['format']
+    assert fmt['type'] == 'json_schema' and fmt['strict'] is True and seen['body']['store'] is False
+    assert seen['auth'] == 'Bearer sk-synthetic-secret'
+    assert r.usage == {'input_tokens': 321, 'output_tokens': 45, 'total_tokens': 366}
+    assert r.model == 'gpt-4.1-mini-2025-04-14'
+
+
+def test_openai_incomplete_keeps_usage_for_cost_log(monkeypatch):
+    monkeypatch.setenv('OPENAI_API_KEY', 'sk-x'); monkeypatch.setenv('OPENAI_MODEL', 'm')
+    h = lambda r: httpx.Response(200, json={'status': 'incomplete', 'output': [], 'usage': {'total_tokens': 9}})
+    with pytest.raises(_OutputWithUsage) as e:
+        openai_client(h).complete(task='t', instructions='', input_text='', schema_name='s', schema={})
+    assert e.value.result.usage['total_tokens'] == 9
+
+
+@pytest.mark.parametrize('status,expected,code,retryable', [
+    (401, 503, 'LLM_AUTH_FAILED', False), (429, 429, 'LLM_RATE_LIMITED', True),
+    (404, 503, 'LLM_MODEL_UNAVAILABLE', False), (500, 502, 'LLM_UNAVAILABLE', True)])
+def test_openai_errors_map_and_hide_key(api, monkeypatch, status, expected, code, retryable):
+    monkeypatch.setenv('OPENAI_API_KEY', 'sk-synthetic-secret'); monkeypatch.setenv('OPENAI_MODEL', 'm')
+    c = openai_client(lambda r: httpx.Response(status, json={'error': 'sk-synthetic-secret'}))
+    r = api(c).post('/llm/preferences', json={'user_text': 'jazz', 'constraints': CONSTRAINTS})
+    assert r.status_code == expected and 'sk-synthetic-secret' not in r.text
+    assert r.json() == {'error': {'code': code, 'message': r.json()['error']['message'], 'retryable': retryable}}
+
+
+def test_missing_key_is_503(api, monkeypatch):
+    monkeypatch.delenv('OPENAI_API_KEY', raising=False)
+    r = api(OpenAIClient()).post('/llm/preferences', json={'user_text': 'jazz', 'constraints': CONSTRAINTS})
+    assert r.status_code == 503 and r.json()['error']['code'] == 'LLM_NOT_CONFIGURED'
+    assert 'OPENAI_API_KEY' in r.json()['error']['message'] and r.json()['error']['retryable'] is False
+
+
+# ------------------------------------------------------------ fixture mode and static contracts
+
+def test_fixture_mode_is_clearly_labelled(api, monkeypatch):
+    monkeypatch.setenv('LLM_MODE', 'fixture')
+    assert isinstance(get_llm_client(), FixtureClient)
+    c = api(FixtureClient())
+    d = c.post('/llm/preferences', json={'user_text': '晚上想听爵士，安排轻松一点', 'constraints': CONSTRAINTS}).json()
+    assert d['llm']['source'] == 'fixture' and 'Not a real model call' in d['llm']['notice']
+    assert d['preferences']['preferred_categories'] == ['concerts'] and d['preferences']['pace'] == 'relaxed'
+    e = c.post('/llm/explanations', json=context()).json()
+    assert e['llm']['source'] == 'fixture'
+
+
+def test_team_static_contract_example_is_accepted(api):
+    ctx = json.load(open('contracts/llm_explanation_request.example.json'))
+    d = api(Scripted(good_explanation(ids=('fixture-001',)))).post('/llm/explanations', json=ctx)
+    assert d.status_code == 200, d.text
+    assert set(d.json()) >= set(json.load(open('contracts/llm_explanation_response.example.json')))
+
+
+# ------------------------------------------------------------ team JSON contract (simplified format)
+
+TEAM_EXPLAIN_REQUEST = {
+    'data_mode': 'synthetic_fixture',
+    'preferences': {'preferred_categories': ['concerts'], 'keywords': ['jazz'],
+                    'preferred_time_period': 'evening', 'pace': 'relaxed'},
+    'eligible_events': [{'id': 'fixture-001', 'title': 'Synthetic Jazz Concert', 'category': 'concerts',
+                         'description': 'A jazz performance used for testing.',
+                         'start_local': '2026-12-10T19:00:00-05:00', 'end_local': '2026-12-10T21:00:00-05:00',
+                         'venue': 'Synthetic Venue', 'price': None, 'price_status': 'unavailable',
+                         'time_confidence': 'as_reported_by_provider', 'source_url': None}],
+    'validated_itinerary': {'event_ids': ['fixture-001'], 'time_constraints_passed': True, 'budget_verified': False},
+    'output_language': 'en'}
+
+
+def test_team_simplified_explanation_request_and_response_shape(api):
+    llm = Scripted(good_explanation(ids=('fixture-001',)))
+    r = api(llm).post('/llm/explanations', json=TEAM_EXPLAIN_REQUEST)
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert {'summary', 'event_explanations', 'tradeoffs', 'warnings'} <= set(d)
+    assert d['event_explanations'][0]['event_id'] == 'fixture-001'
+    assert any('ticket price is unknown' in w for w in d['warnings'])
+    assert any('Budget compliance is not confirmed' in w for w in d['warnings'])
+
+
+def test_team_preferences_request_shape(api):
+    body = {'user_text': '晚上想听爵士，安排轻松一点',
+            'constraints': {'city': 'New York', 'date': '2026-12-10', 'timezone': 'America/New_York',
+                            'available_start': '18:00', 'available_end': '23:00',
+                            'ticket_budget_usd': 100, 'strict_budget': False}}
+    d = api(Scripted(prefs_reply())).post('/llm/preferences', json=body).json()
+    assert {'preferences', 'clarification_questions', 'requires_confirmation'} <= set(d)
+    # Two independent fields: no open questions, but the parsed preferences still need user confirmation.
+    assert d['clarification_questions'] == [] and d['requires_confirmation'] is True
+
+
+def test_simplified_request_still_enforces_ids_and_non_empty(api):
+    bad = deepcopy(TEAM_EXPLAIN_REQUEST); bad['validated_itinerary']['event_ids'] = []
+    r = api(Scripted()).post('/llm/explanations', json=bad)
+    assert r.status_code == 422 and r.json()['error'] == {'code': 'EMPTY_ITINERARY',
+                                                         'message': r.json()['error']['message'], 'retryable': False}
+    bad = deepcopy(TEAM_EXPLAIN_REQUEST); bad['validated_itinerary']['time_constraints_passed'] = False
+    assert api(Scripted()).post('/llm/explanations', json=bad).json()['error']['code'] == 'INVALID_ITINERARY'
+
+
+def test_validation_errors_use_team_format_only_on_llm_routes(api):
+    r = api(Scripted()).post('/llm/preferences', json={'constraints': CONSTRAINTS})
+    assert r.status_code == 422 and r.json()['error']['code'] == 'INVALID_REQUEST'
+    assert r.json()['error']['retryable'] is False
+    other = TestClient(app).post('/plan', json={})
+    assert other.status_code == 422 and 'detail' in other.json()   # teammate routes unchanged

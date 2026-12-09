@@ -19,4 +19,5 @@ def credential_status() -> dict:
         'ticketmaster_configured': configured('TICKETMASTER_API_KEY'),
         'openai_configured': configured('OPENAI_API_KEY'),
         'openai_model_configured': configured('OPENAI_MODEL'),
+        'llm_mode': 'fixture' if os.getenv('LLM_MODE', '').strip().lower() == 'fixture' else 'openai',
     }
