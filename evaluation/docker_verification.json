@@ -1,0 +1,385 @@
+{
+ "note": "Sanitized Docker verification: HTTP status, timings, counts and versions only. No keys, model text, event titles or IDs.",
+ "live_mode": {
+  "checked_at_utc": "2026-12-10T01:26:07.987389+00:00",
+  "base_url": "http://localhost:8000",
+  "event_date": "2026-12-11",
+  "docker": {
+   "docker_version": "29.8.1",
+   "compose_version": "5.5.1",
+   "host": "Darwin arm64",
+   "images": [
+    {
+     "ContainerName": "ai-event-city-explorer-ui-1",
+     "Repository": "ai-event-city-explorer-ui",
+     "Tag": "latest",
+     "ID": "sha256:da14de7826f392e06738aceb4f0df742c83a6765f1cafc5ef5978c86db3aac5f"
+    },
+    {
+     "ContainerName": "ai-event-city-explorer-api-1",
+     "Repository": "ai-event-city-explorer-api",
+     "Tag": "latest",
+     "ID": "sha256:4e79d1ec1e1fb3e57fb9495bc2da994881dae7702f76a3fb71ea7be676295aaa"
+    }
+   ],
+   "services": [
+    {
+     "Service": "api",
+     "State": "running",
+     "Status": "Up About a minute",
+     "Publishers": [
+      {
+       "URL": "0.0.0.0",
+       "TargetPort": 8000,
+       "PublishedPort": 8000,
+       "Protocol": "tcp"
+      },
+      {
+       "URL": "::",
+       "TargetPort": 8000,
+       "PublishedPort": 8000,
+       "Protocol": "tcp"
+      }
+     ]
+    },
+    {
+     "Service": "ui",
+     "State": "running",
+     "Status": "Up About a minute",
+     "Publishers": [
+      {
+       "URL": "0.0.0.0",
+       "TargetPort": 8501,
+       "PublishedPort": 8501,
+       "Protocol": "tcp"
+      },
+      {
+       "URL": "::",
+       "TargetPort": 8501,
+       "PublishedPort": 8501,
+       "Protocol": "tcp"
+      }
+     ]
+    }
+   ],
+   "git_commit": "f7316e42770eaed48c255693729977eb4baf08d8",
+   "git_dirty": false
+  },
+  "steps": [
+   {
+    "step": "health",
+    "endpoint": "/health",
+    "http": 200,
+    "passed": true,
+    "latency_ms": 15
+   },
+   {
+    "step": "config",
+    "endpoint": "/config/status",
+    "http": 200,
+    "passed": true,
+    "latency_ms": 2
+   },
+   {
+    "step": "llm_version",
+    "endpoint": "/llm/version",
+    "http": 200,
+    "passed": true,
+    "latency_ms": 2
+   },
+   {
+    "step": "events",
+    "endpoint": "/events?date=2026-12-11&category=concerts&limit=10",
+    "http": 200,
+    "passed": true,
+    "latency_ms": 4
+   },
+   {
+    "step": "llm_preferences",
+    "endpoint": "/llm/preferences",
+    "http": 200,
+    "passed": true,
+    "latency_ms": 1151
+   },
+   {
+    "step": "plan",
+    "endpoint": "/plan",
+    "http": 200,
+    "passed": true,
+    "latency_ms": 16
+   },
+   {
+    "step": "llm_explanations",
+    "endpoint": "/llm/explanations",
+    "http": 200,
+    "passed": true,
+    "latency_ms": 4484
+   },
+   {
+    "step": "streamlit_ui",
+    "endpoint": "http://localhost:8501",
+    "http": 200,
+    "passed": true,
+    "latency_ms": 33
+   }
+  ],
+  "counts": {
+   "events_returned": 10,
+   "plan_status": "ok",
+   "plan_selected": 2
+  },
+  "model_returned": "gpt-4.1-mini-2025-04-14",
+  "prompt_versions": {
+   "preferences": "a12e0c38c94b96a9",
+   "explanations": "5481fe0c7886375f"
+  },
+  "passed": true
+ },
+ "experiment_mode_reproduction": {
+  "checked_at_utc": "2026-12-10T01:27:01.789733+00:00",
+  "docker_run_id": "20261209_202649_docker_A",
+  "docker_run_mode": "http:http://localhost:8000",
+  "docker_run_git": {
+   "commit": "f7316e42770eaed48c255693729977eb4baf08d8",
+   "branch": "feature/experiments",
+   "dirty": false
+  },
+  "formal_run_id": "20261209_201342_formal",
+  "formal_run_git": {
+   "commit": "fc655c2ab08270c2b499e04774ebb9e4e217a915",
+   "branch": "feature/experiments",
+   "dirty": false
+  },
+  "same_snapshot_hashes": true,
+  "groups_compared": [
+   "A"
+  ],
+  "method_runs_compared": 20,
+  "identical_plans": 20,
+  "docker": {
+   "docker_version": "29.8.1",
+   "compose_version": "5.5.1",
+   "host": "Darwin arm64",
+   "images": [
+    {
+     "ContainerName": "ai-event-city-explorer-ui-1",
+     "Repository": "ai-event-city-explorer-ui",
+     "Tag": "latest",
+     "ID": "sha256:308a9242a8659ca3a406cb0512ce8a0fd0a76672eac14f2f1f3c1ceffd299b0f"
+    },
+    {
+     "ContainerName": "ai-event-city-explorer-api-1",
+     "Repository": "ai-event-city-explorer-api",
+     "Tag": "latest",
+     "ID": "sha256:5c72ecb5540e8c6af8394caa0e447897726b08eecd13b8923c3483578567d120"
+    }
+   ],
+   "services": [
+    {
+     "Service": "api",
+     "State": "running",
+     "Status": "Up 23 seconds",
+     "Publishers": [
+      {
+       "URL": "0.0.0.0",
+       "TargetPort": 8000,
+       "PublishedPort": 8000,
+       "Protocol": "tcp"
+      },
+      {
+       "URL": "::",
+       "TargetPort": 8000,
+       "PublishedPort": 8000,
+       "Protocol": "tcp"
+      }
+     ]
+    },
+    {
+     "Service": "ui",
+     "State": "running",
+     "Status": "Up 23 seconds",
+     "Publishers": [
+      {
+       "URL": "0.0.0.0",
+       "TargetPort": 8501,
+       "PublishedPort": 8501,
+       "Protocol": "tcp"
+      },
+      {
+       "URL": "::",
+       "TargetPort": 8501,
+       "PublishedPort": 8501,
+       "Protocol": "tcp"
+      }
+     ]
+    }
+   ],
+   "git_commit": "f7316e42770eaed48c255693729977eb4baf08d8",
+   "git_dirty": false
+  },
+  "per_case": [
+   {
+    "scenario_id": "M1",
+    "group": "A",
+    "plan_calls": 1,
+    "all_http_200": true,
+    "identical_to_formal_run": true,
+    "constraints_and_ids_ok": true
+   },
+   {
+    "scenario_id": "M2",
+    "group": "A",
+    "plan_calls": 1,
+    "all_http_200": true,
+    "identical_to_formal_run": true,
+    "constraints_and_ids_ok": true
+   },
+   {
+    "scenario_id": "M3",
+    "group": "A",
+    "plan_calls": 1,
+    "all_http_200": true,
+    "identical_to_formal_run": true,
+    "constraints_and_ids_ok": true
+   },
+   {
+    "scenario_id": "M4",
+    "group": "A",
+    "plan_calls": 2,
+    "all_http_200": true,
+    "identical_to_formal_run": true,
+    "constraints_and_ids_ok": true
+   },
+   {
+    "scenario_id": "N1",
+    "group": "A",
+    "plan_calls": 1,
+    "all_http_200": true,
+    "identical_to_formal_run": true,
+    "constraints_and_ids_ok": true
+   },
+   {
+    "scenario_id": "N2",
+    "group": "A",
+    "plan_calls": 1,
+    "all_http_200": true,
+    "identical_to_formal_run": true,
+    "constraints_and_ids_ok": true
+   },
+   {
+    "scenario_id": "N3",
+    "group": "A",
+    "plan_calls": 1,
+    "all_http_200": true,
+    "identical_to_formal_run": true,
+    "constraints_and_ids_ok": true
+   },
+   {
+    "scenario_id": "N4",
+    "group": "A",
+    "plan_calls": 1,
+    "all_http_200": true,
+    "identical_to_formal_run": true,
+    "constraints_and_ids_ok": true
+   },
+   {
+    "scenario_id": "P1",
+    "group": "A",
+    "plan_calls": 1,
+    "all_http_200": true,
+    "identical_to_formal_run": true,
+    "constraints_and_ids_ok": true
+   },
+   {
+    "scenario_id": "P2",
+    "group": "A",
+    "plan_calls": 1,
+    "all_http_200": true,
+    "identical_to_formal_run": true,
+    "constraints_and_ids_ok": true
+   },
+   {
+    "scenario_id": "P3",
+    "group": "A",
+    "plan_calls": 1,
+    "all_http_200": true,
+    "identical_to_formal_run": true,
+    "constraints_and_ids_ok": true
+   },
+   {
+    "scenario_id": "P4",
+    "group": "A",
+    "plan_calls": 1,
+    "all_http_200": true,
+    "identical_to_formal_run": true,
+    "constraints_and_ids_ok": true
+   },
+   {
+    "scenario_id": "R1",
+    "group": "A",
+    "plan_calls": 2,
+    "all_http_200": true,
+    "identical_to_formal_run": true,
+    "constraints_and_ids_ok": true
+   },
+   {
+    "scenario_id": "R2",
+    "group": "A",
+    "plan_calls": 2,
+    "all_http_200": true,
+    "identical_to_formal_run": true,
+    "constraints_and_ids_ok": true
+   },
+   {
+    "scenario_id": "R3",
+    "group": "A",
+    "plan_calls": 2,
+    "all_http_200": true,
+    "identical_to_formal_run": true,
+    "constraints_and_ids_ok": true
+   },
+   {
+    "scenario_id": "R4",
+    "group": "A",
+    "plan_calls": 1,
+    "all_http_200": true,
+    "identical_to_formal_run": true,
+    "constraints_and_ids_ok": true
+   },
+   {
+    "scenario_id": "T1",
+    "group": "A",
+    "plan_calls": 1,
+    "all_http_200": true,
+    "identical_to_formal_run": true,
+    "constraints_and_ids_ok": true
+   },
+   {
+    "scenario_id": "T2",
+    "group": "A",
+    "plan_calls": 1,
+    "all_http_200": true,
+    "identical_to_formal_run": true,
+    "constraints_and_ids_ok": true
+   },
+   {
+    "scenario_id": "T3",
+    "group": "A",
+    "plan_calls": 1,
+    "all_http_200": true,
+    "identical_to_formal_run": true,
+    "constraints_and_ids_ok": true
+   },
+   {
+    "scenario_id": "T4",
+    "group": "A",
+    "plan_calls": 1,
+    "all_http_200": true,
+    "identical_to_formal_run": true,
+    "constraints_and_ids_ok": true
+   }
+  ],
+  "passed": true,
+  "note": "Group A only (deterministic, no LLM), so no paid calls were repeated."
+ }
+}

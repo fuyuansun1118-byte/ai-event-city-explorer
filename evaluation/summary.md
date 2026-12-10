@@ -21,8 +21,16 @@ python scripts/export_results.py evaluation/private/runs/20261209_201342_formal 
 | Model | OpenAI Responses API, configured `gpt-4.1-mini`, returned `gpt-4.1-mini-2025-04-14`; strict JSON-schema output, `max_output_tokens` 1500, temperature = provider default, `store=false`, up to 2 attempts per call |
 | Prompt versions | preferences `a12e0c38c94b96a9`, explanations `5481fe0c7886375f` (hash of instructions + schema) |
 | Code | branch `feature/experiments`, commit `fc655c2`, no uncommitted tracked changes. This commit contains the price-claim and availability-window validation fixes (`7cf7322`). |
-| Execution | In-process FastAPI `TestClient` on a MacBook (Python 3.13.9). **Not run in Docker**; the Docker set-up (`compose.experiment.yaml`) has not been verified. |
+| Execution | The formal run used the in-process FastAPI `TestClient` on a MacBook (Python 3.13.9). Docker was verified separately afterwards (see below). |
 | LLM mode | Real OpenAI calls; `LLM_MODE=fixture` was not set (manifest `dry_run_fixture_llm: false`, every call `source: openai`). |
+
+**Docker verification** (`evaluation/docker_verification.json`, Docker 29.8.1, Compose 5.5.1, macOS arm64, commit `f7316e4`):
+(1) normal mode – the API and Streamlit containers started from `docker compose up --build`; `/health`, `/config/status`,
+`/llm/version`, `/events`, `/plan`, `/llm/preferences`, `/llm/explanations` and the UI all returned HTTP 200 with real
+gpt-4.1-mini calls. The recorded `/events` and `/plan` responses (4 ms and 16 ms) were served from the API's 5-minute
+cache, i.e. the PredictHQ round trip happened in an earlier, unrecorded call in the same container.
+(2) experiment mode – group A (no LLM) was re-run against the API in Docker on the same snapshot; all 20 itineraries were
+identical to the formal run and passed the independent checks. The paid group-B calls were not repeated in Docker.
 
 **Not counted:** 5 earlier verification runs (no snapshot, not A/B), one framework dry run with fixture LLM output,
 and a first snapshot capture that was truncated at 500 of 726 events (discarded before any experiment used it).

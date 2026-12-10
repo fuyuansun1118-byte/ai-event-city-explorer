@@ -7,6 +7,7 @@ Experiment design and how to run: `docs/06_EXPERIMENT_ZH.md`.
 - `run_manifest.json` – code commit, model, prompt versions, parameters, environment, snapshot identity
 - `results/20261209_201342_formal/` – sanitized per-case `cases.csv`, `llm_calls.csv`, `parse_scores.csv` and `metrics.json`
 - `figures/` – parse accuracy by field, latency by step, tokens per scenario
+- `docker_verification.json` – Docker check: all endpoints + UI in normal mode; group A reproduced 20/20 in experiment mode (`scripts/docker_verify.py`)
 - Regenerate from the private run directory: `python scripts/export_results.py evaluation/private/runs/<run_id> ...`
   (the command used is in `summary.md`/`run_manifest.json`); it re-derives `metrics.json` from the CSVs as a check.
 
