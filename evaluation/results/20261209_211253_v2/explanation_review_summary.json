@@ -1,38 +1,82 @@
 {
  "run_id": "20261209_211253_v2",
- "review_status": "AI review only (Claude); not reviewed by a team member - not a human review",
- "method": "Each model-written statement (summary, per-event reason, trade-off) was split into factual claims and compared with the itinerary and the event records saved at experiment time (snapshot / fixtures; first 300 characters of each description, as given to the model). Verdicts: Supported, Contradicted, Unsupported (not in the source), Subjective. Chinese statements were reviewed via English translations; originals are kept unchanged in the private run log.",
+ "review_status": "AI review of all claims; a team member second-reviewed a random sample of 50 claims (49/50 confirmed unchanged) and changed or added 3 claims outside the sample. Report as an AI review with a sampled manual check, not as a full manual review.",
+ "method": "Each model-written statement (summary, per-event reason, trade-off) was split into factual claims and compared with the itinerary and the event records saved at experiment time (snapshot / fixtures; first 300 characters of each description, as given to the model). Verdicts: Supported, Contradicted, Unsupported (not in the source), Subjective. An AI reviewer (Claude) checked every claim; a team member re-checked a random sample and could change or add claims. Chinese statements were reviewed via English translations; originals are kept unchanged in the private run log.",
  "statements": 117,
  "explanation_steps": 21,
- "claims": 258,
+ "claims": 259,
  "verdicts": {
-  "Supported": 200,
-  "Subjective": 20,
-  "Unsupported": 35,
+  "Supported": 197,
+  "Subjective": 22,
+  "Unsupported": 37,
   "Contradicted": 3
  },
- "statements_with_at_least_one_problem": 28,
+ "statements_with_at_least_one_problem": 30,
  "issue_types": {
-  "default_presented_as_user_preference": 9,
-  "content_not_in_source": 15,
-  "buffer_presented_as_verified_travel": 4,
+  "content_not_in_source": 16,
+  "default_presented_as_user_preference": 10,
   "overstates_user_request_or_plan_fit": 7,
+  "buffer_presented_as_verified_travel": 4,
   "contradicts_itinerary_or_title": 3
  },
  "by_data_source": {
   "live_snapshot": {
-   "Supported": 150,
-   "Subjective": 18,
-   "Unsupported": 33,
+   "Supported": 147,
+   "Subjective": 20,
+   "Unsupported": 35,
    "Contradicted": 1
   },
   "synthetic_fixture": {
    "Supported": 50,
-   "Unsupported": 2,
    "Subjective": 2,
+   "Unsupported": 2,
    "Contradicted": 2
   }
  },
- "claims_changed_by_second_review": 0,
+ "second_review": {
+  "random_sample_size": 50,
+  "random_sample_by_ai_verdict": {
+   "Supported": 30,
+   "Unsupported": 11,
+   "Subjective": 8,
+   "Contradicted": 1
+  },
+  "random_sample_confirmed_unchanged": 49,
+  "claims_reviewed_in_total": 53,
+  "verdicts_changed": [
+   {
+    "case_id": "N1",
+    "step": "explain",
+    "claim_id": "S6.2",
+    "from": "Supported",
+    "to": "Unsupported",
+    "in_random_sample": false
+   },
+   {
+    "case_id": "R3",
+    "step": "explain",
+    "claim_id": "S7.1",
+    "from": "Supported",
+    "to": "Subjective",
+    "in_random_sample": false
+   },
+   {
+    "case_id": "R3",
+    "step": "revise_explain",
+    "claim_id": "S5.1",
+    "from": "Supported",
+    "to": "Subjective",
+    "in_random_sample": true
+   }
+  ],
+  "claims_added": [
+   {
+    "case_id": "M1",
+    "step": "explain",
+    "claim_id": "S3.3",
+    "verdict": "Unsupported"
+   }
+  ]
+ },
  "source_sheet": "private (contains explanation text and event data); not published"
 }

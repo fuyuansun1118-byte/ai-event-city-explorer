@@ -107,7 +107,7 @@ Every parse left the user's date, hours and budget unchanged (20/20 cases) and r
 
 The automatic check runs on the final outputs, which already passed the backend validator, so 0 flags is partly by
 construction. **The v1 statements have not been reviewed by hand.** The v2 explanations were reviewed claim by claim
-(AI review only, no team second review); that review found unsupported content the automatic check cannot detect – see §8.
+(AI review of every claim plus a sampled manual check); that review found unsupported content the automatic check cannot detect – see §8.
 
 ### Reliability, latency, tokens
 
@@ -275,11 +275,13 @@ rule was adjusted after it missed F13 ("one sculpture expo"). The figures only s
 were built for without breaking other recorded cases. A fair comparison of v1, v2 and v2 + guards needs a new frozen
 blind set written by someone who has not seen these rules.
 
-## 8. Faithfulness review of the v2 explanations – AI review only
+## 8. Faithfulness review of the v2 explanations – AI review with a sampled manual check
 
-**Status:** every claim was checked by an AI reviewer (Claude). The team decided not to add a second, human review,
-so **these figures are an AI-assisted review and must not be reported as a manual or human review**. The public files
-are produced by `scripts/export_explanation_review.py --no-second-review`, which writes this status into the output.
+**Status:** an AI reviewer (Claude) checked every claim; a team member then re-checked a **random sample of 50
+claims** and could change or add claims anywhere. This is an AI review with a sampled manual check, **not a full
+manual review**. Public files: `evaluation/results/20261209_211253_v2/explanation_review.csv` (per-claim verdicts,
+codes only, no text or event data) and `explanation_review_summary.json`, produced by
+`scripts/export_explanation_review.py` from the private review sheet.
 
 **Method.** All model-written text of run `20261209_211253_v2` was reviewed: 21 explanation steps (17 cases, four of
 them with a revised plan), 117 statements (summaries, per-event reasons, trade-offs). Each statement was split into
@@ -289,24 +291,30 @@ description, which is what the model received. No new searches were made. Verdic
 itinerary states it), *Contradicted*, *Unsupported* (the source does not provide it) and *Subjective* (opinions such
 as "worth it"; factual parts were checked separately). Chinese statements were reviewed through English
 translations; the original text is kept unchanged in the private run log. Wrong outputs are recorded as errors and
-were not edited. Public per-claim verdicts (codes only, no text or event data):
-`evaluation/results/20261209_211253_v2/explanation_review.csv`; totals: `explanation_review_summary.json`.
+were not edited.
+
+**Second review.** The 50 sampled claims (AI verdicts: 30 supported, 11 unsupported, 8 subjective, 1 contradicted)
+were all re-checked; the reviewer kept 49 of 50 verdicts and changed 1 (supported → subjective, a speculative remark
+about transfer time). Outside the sample the reviewer changed 2 verdicts (supported → unsupported: default categories
+described as the user's preference; supported → subjective: speculative transfer remark) and added 1 claim the AI had
+missed (unsupported: "suits your wish to experience varied theatre" when the user only asked for a play). All counts
+below include these changes.
 
 | | Claims |
 |---|---|
-| Supported | 200 (77.5%) |
-| Subjective | 20 |
-| Unsupported | 35 |
+| Supported | 197 (76.1%) |
+| Subjective | 22 |
+| Unsupported | 37 |
 | Contradicted | 3 |
-| **Total** | **258** (117 statements; 28 statements contain at least one problem) |
+| **Total** | **259** (117 statements; 30 statements contain at least one problem) |
 
-By data source: live snapshot 150 / 18 / 33 / 1, synthetic fixtures 50 / 2 / 2 / 2 (supported / subjective /
+By data source: live snapshot 147 / 20 / 35 / 1, synthetic fixtures 50 / 2 / 2 / 2 (supported / subjective /
 unsupported / contradicted).
 
-| Type of problem (38 claims) | Claims | Example |
+| Type of problem (40 claims) | Claims | Example |
 |---|---|---|
-| Content not in the source (genre, quality, fame) | 15 | a show called a ballet or a musical when the source says neither; "acclaimed", "premier", "classic" with no description in the source |
-| Default setting presented as the user's preference | 9 | the user said "anything" and the backend applied default categories; the text says "you prefer community events" |
+| Content not in the source (genre, quality, fame) | 16 | a show called a ballet or a musical when the source says neither; "acclaimed", "premier", "classic" with no description in the source |
+| Default setting presented as the user's preference | 10 | the user said "anything" and the backend applied default categories; the text says "you prefer community events" |
 | Overstating the user's request or the plan's fit | 7 | "meets your wish for shows and concerts" when the plan has no concert |
 | Fixed buffer presented as verified travel time | 4 | "ensures enough transfer time", "ensures you are back at the hotel before 10 pm" |
 | Contradicts the itinerary or the title | 3 | a 12:00 event called "afternoon"; a one-event evening called "tight" |
@@ -319,5 +327,7 @@ so it cannot see these problems. The model mostly fills gaps with general knowle
 Possible fixes (not implemented or evaluated): state in the prompt that defaults are not user preferences and that
 genre or quality must come from the description; pass `defaults_applied` to the explanation step.
 
-**Limitations.** A single AI reviewer and no human check (an AI reviewing AI-written text may share its blind spots); claim splitting and the line between "subjective" and "unsupported" involve
-judgement; only the v2 run was reviewed.
+**Limitations.** Only 50 of 259 claims (19%) were re-checked by a person; the other verdicts rest on the AI review
+alone, and an AI reviewing AI-written text may share its blind spots (the second reviewer found one missed claim).
+Claim splitting and the line between "subjective" and "unsupported" involve judgement. Only the v2 run was reviewed;
+v1 explanations were not.
