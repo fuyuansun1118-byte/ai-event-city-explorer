@@ -12,6 +12,7 @@ Experiment design and how to run: `docs/06_EXPERIMENT_ZH.md`.
   (the command used is in `summary.md`/`run_manifest.json`); it re-derives `metrics.json` from the CSVs as a check.
 
 - `results/blind_v1-…_vs_v2-…/` – blind test (70 frozen cases, `experiments/blind_preferences/`): per-case scores for v1 and v2, metrics, F14 human review; run with `scripts/blind_eval.py`
+- `scripts/replay_guards.py` – post-hoc estimate of the backend guards (`e2db807`) on the recorded blind responses; see `summary.md` §7 (not a blind result)
 - `COMMIT_MAP.md` – original commit IDs used in the records → corresponding commits in `main` (identical code)
 
 Privacy:

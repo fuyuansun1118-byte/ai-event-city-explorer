@@ -246,3 +246,31 @@ Findings:
 - Both versions kept every constraint unchanged and always required confirmation; no request failed.
 - Limitations: one run per version (model output can vary between runs); a single team member reviewed F14; the
   free-form subset has 20 cases; the blind set tests parsing only – scheduling and explanations are covered by §2.
+
+## 7. Backend guards after the blind test (commit `e2db807`) – post-hoc estimate only
+
+Two deterministic rules now run after the model call in `/llm/preferences`; every change they make is listed in the
+new response field `backend_adjustments`, and the preference prompt is unchanged (`d56bd5eba14370b1`).
+- **Event count:** `max_events` is cleared unless the user's text contains a count expression ("一场", "最多两个",
+  "just one", "up to 3", …). Durations and group sizes ("两个小时", "三个朋友") do not count.
+- **All categories:** if the model lists every category, this is treated as no category preference and the planner
+  default is used (`preferred_categories` added to `defaults_applied`).
+
+The rules were written and unit-tested on 27 new sentences that are not in the blind set or the 20 scenarios
+(`tests/test_llm.py`). Applying them to the recorded blind-test responses, without new API calls
+(`scripts/replay_guards.py`):
+
+| | v1 | v1 + guards | v2 | v2 + guards |
+|---|---|---|---|---|
+| Whole case passed | 22/70 | 23/70 | 53/70 | 56/70 |
+| Structured / free-form | 17 / 5 | 18 / 5 | 40 / 13 | 43 / 13 |
+| `max_events` | 69/70 | 69/70 | 68/70 | 70/70 |
+| Categories | 68/70 | 69/70 | 64/70 | 66/70 |
+
+Changed fields for v2: S14 and F18 (`max_events` cleared), S49 and S50 (all categories → default); newly passing S14,
+S49, S50 (F18 still fails on other items); no case went from pass to fail.
+
+**This is not a blind result.** The guards were designed after the blind set and its v2 errors had been seen, and one
+rule was adjusted after it missed F13 ("one sculpture expo"). The figures only show that the guards fix the errors they
+were built for without breaking other recorded cases. A fair comparison of v1, v2 and v2 + guards needs a new frozen
+blind set written by someone who has not seen these rules.
