@@ -1,32 +1,32 @@
 {
  "note": "Sanitized Docker verification: HTTP status, timings, counts and versions only. No keys, model text, event titles or IDs.",
  "live_mode": {
-  "checked_at_utc": "2026-12-10T01:26:07.987389+00:00",
+  "checked_at_utc": "2026-12-10T19:27:43.524346+00:00",
   "base_url": "http://localhost:8000",
-  "event_date": "2026-12-11",
+  "event_date": "2026-12-12",
   "docker": {
    "docker_version": "29.8.1",
    "compose_version": "5.5.1",
    "host": "Darwin arm64",
    "images": [
     {
-     "ContainerName": "ai-event-city-explorer-ui-1",
-     "Repository": "ai-event-city-explorer-ui",
-     "Tag": "latest",
-     "ID": "sha256:da14de7826f392e06738aceb4f0df742c83a6765f1cafc5ef5978c86db3aac5f"
-    },
-    {
      "ContainerName": "ai-event-city-explorer-api-1",
      "Repository": "ai-event-city-explorer-api",
      "Tag": "latest",
-     "ID": "sha256:4e79d1ec1e1fb3e57fb9495bc2da994881dae7702f76a3fb71ea7be676295aaa"
+     "ID": "sha256:1f1da277a0632f0c9a62219c94a27940f9ea8eebdef120446dd58548ad475efa"
+    },
+    {
+     "ContainerName": "ai-event-city-explorer-ui-1",
+     "Repository": "ai-event-city-explorer-ui",
+     "Tag": "latest",
+     "ID": "sha256:8e3e8537ffe65bcb82abe8bc27a1a9c40b3b73c6c632650e77941ff8f3a94ea0"
     }
    ],
    "services": [
     {
      "Service": "api",
      "State": "running",
-     "Status": "Up About a minute",
+     "Status": "Up 19 seconds",
      "Publishers": [
       {
        "URL": "0.0.0.0",
@@ -45,7 +45,7 @@
     {
      "Service": "ui",
      "State": "running",
-     "Status": "Up About a minute",
+     "Status": "Up 19 seconds",
      "Publishers": [
       {
        "URL": "0.0.0.0",
@@ -62,7 +62,7 @@
      ]
     }
    ],
-   "git_commit": "f7316e42770eaed48c255693729977eb4baf08d8",
+   "git_commit": "e2db807baee9375f03f1b9da1c6a7359ff2837e9",
    "git_dirty": false
   },
   "steps": [
@@ -71,56 +71,56 @@
     "endpoint": "/health",
     "http": 200,
     "passed": true,
-    "latency_ms": 15
+    "latency_ms": 25
    },
    {
     "step": "config",
     "endpoint": "/config/status",
     "http": 200,
     "passed": true,
-    "latency_ms": 2
+    "latency_ms": 1
    },
    {
     "step": "llm_version",
     "endpoint": "/llm/version",
     "http": 200,
     "passed": true,
-    "latency_ms": 2
+    "latency_ms": 5
    },
    {
     "step": "events",
-    "endpoint": "/events?date=2026-12-11&category=concerts&limit=10",
+    "endpoint": "/events?date=2026-12-12&category=concerts&limit=10",
     "http": 200,
     "passed": true,
-    "latency_ms": 4
+    "latency_ms": 964
    },
    {
     "step": "llm_preferences",
     "endpoint": "/llm/preferences",
     "http": 200,
     "passed": true,
-    "latency_ms": 1151
+    "latency_ms": 1898
    },
    {
     "step": "plan",
     "endpoint": "/plan",
     "http": 200,
     "passed": true,
-    "latency_ms": 16
+    "latency_ms": 2019
    },
    {
     "step": "llm_explanations",
     "endpoint": "/llm/explanations",
     "http": 200,
     "passed": true,
-    "latency_ms": 4484
+    "latency_ms": 4071
    },
    {
     "step": "streamlit_ui",
     "endpoint": "http://localhost:8501",
     "http": 200,
     "passed": true,
-    "latency_ms": 33
+    "latency_ms": 44
    }
   ],
   "counts": {
@@ -130,7 +130,7 @@
   },
   "model_returned": "gpt-4.1-mini-2025-04-14",
   "prompt_versions": {
-   "preferences": "a12e0c38c94b96a9",
+   "preferences": "d56bd5eba14370b1",
    "explanations": "5481fe0c7886375f"
   },
   "passed": true
