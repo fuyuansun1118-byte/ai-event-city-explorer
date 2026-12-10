@@ -111,6 +111,8 @@ curl http://localhost:8000/experiment/status      # 确认 event_source=snapshot
 python scripts/run_experiment.py --snapshot evaluation/private/snapshots/live_2026-12-12_xxxx.json --base-url http://localhost:8000
 ```
 
+Docker 验证用 `scripts/docker_verify.py`：`--mode live` 检查普通模式下各个接口和网页（会产生两次很小的 LLM 调用），`--mode compare` 在实验模式下只重跑 A 组（不调用 LLM、不花钱），并和正式实验逐案例对比日程是否完全一致。结果写入可公开的 `evaluation/docker_verification.json`。
+
 脚本会核对 API 正在读取的快照 sha256 和本地文件是否一致，不一致就直接停止，不会出现两组用了不同数据的情况。Docker 运行前要先验证：容器能构建和启动，`/health`、`/events`、`/plan`、`/llm/preferences`、`/llm/explanations` 都能正常返回，并把命令和输出保存下来。
 
 ## 7. 每次保存的指标
