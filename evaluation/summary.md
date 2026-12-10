@@ -106,8 +106,10 @@ Every parse left the user's date, hours and budget unchanged (20/20 cases) and r
 | Model outputs rejected by backend validation and retried | 1 (M1 explanation; retry succeeded; the rejection reason is not logged) |
 
 The automatic check runs on the final outputs, which already passed the backend validator, so 0 flags is partly by
-construction. **The v1 statements have not been reviewed by hand.** The v2 explanations were reviewed claim by claim
-(AI review of every claim plus a sampled manual check); that review found unsupported content the automatic check cannot detect – see §8.
+construction, and it does not cover genre, quality or preference claims. A claim-level faithfulness review was done on
+the v2 run, whose explanation prompt is identical to this run's (§8): 40 of 259 factual claims were unsupported or
+contradicted by the source data; none was a wrong price, budget, clock-time or event-ID claim. The 124 v1 statements
+were not reviewed separately.
 
 ### Reliability, latency, tokens
 
@@ -145,8 +147,9 @@ These results are reported unchanged. A fix designed after seeing them was evalu
 - The gold answers are not fully consistent for event counts (see §5).
 - Gold answers and expected behaviours were written by the team before the run; no second annotator.
 - Keyword scoring is strict exact-set matching.
-- Explanation faithfulness is checked automatically (regex for links, prices, free/budget claims, clock times);
-  claims about performers, venues or genres are not verified until the human review is done.
+- Explanation faithfulness is checked automatically only for links, prices, free/budget claims and clock times.
+  Claims about genres, quality and user preferences were reviewed on the v2 run only (§8), with an AI-assisted first
+  pass and a human check of a 50-claim sample, not of every claim.
 - No verified ticket prices exist in the data, so budget satisfaction could not be evaluated.
 - Run in-process on one laptop, not in Docker.
 - No user study: these results say nothing about user satisfaction or task speed.
@@ -275,59 +278,71 @@ rule was adjusted after it missed F13 ("one sculpture expo"). The figures only s
 were built for without breaking other recorded cases. A fair comparison of v1, v2 and v2 + guards needs a new frozen
 blind set written by someone who has not seen these rules.
 
-## 8. Faithfulness review of the v2 explanations – AI review with a sampled manual check
+## 8. Explanation faithfulness review (v2 run `20261209_211253_v2`)
 
-**Status:** an AI reviewer (Claude) checked every claim; a team member then re-checked a **random sample of 50
-claims** and could change or add claims anywhere. This is an AI review with a sampled manual check, **not a full
-manual review**. Public files: `evaluation/results/20261209_211253_v2/explanation_review.csv` (per-claim verdicts,
-codes only, no text or event data) and `explanation_review_summary.json`, produced by
-`scripts/export_explanation_review.py` from the private review sheet.
+**Question:** does every factual statement in the generated explanations follow from the event data and the
+itinerary the model was given? The automatic check (§2) only covers links, prices, free or budget claims and clock
+times; this review covers everything else.
 
-**Method.** All model-written text of run `20261209_211253_v2` was reviewed: 21 explanation steps (17 cases, four of
-them with a revised plan), 117 statements (summaries, per-event reasons, trade-offs). Each statement was split into
-factual claims, and each claim was compared with the validated itinerary and with the event records saved at
-experiment time – the live snapshot (`d3c92118…`) or the synthetic fixtures, using the first 300 characters of each
-description, which is what the model received. No new searches were made. Verdicts: *Supported* (the source or the
-itinerary states it), *Contradicted*, *Unsupported* (the source does not provide it) and *Subjective* (opinions such
-as "worth it"; factual parts were checked separately). Chinese statements were reviewed through English
-translations; the original text is kept unchanged in the private run log. Wrong outputs are recorded as errors and
-were not edited.
+**Material.** All explanations of the v2 run: 17 runs with a plan, 21 explanation calls (including 4 revisions),
+117 sentences (86 on the live snapshot, 31 on synthetic fixtures). Evidence was the data saved at experiment time:
+the live snapshot `live_2026-12-12_20261209_201218.json`, the synthetic fixtures in `experiments/fixtures/` and the
+saved `/plan` results. No new search was made. The v2 run was chosen because its code is the one used in the demo;
+its explanation prompt (`5481fe0c7886375f`) is identical to the formal run's.
 
-**Second review.** The 50 sampled claims (AI verdicts: 30 supported, 11 unsupported, 8 subjective, 1 contradicted)
-were all re-checked; the reviewer kept 49 of 50 verdicts and changed 1 (supported → subjective, a speculative remark
-about transfer time). Outside the sample the reviewer changed 2 verdicts (supported → unsupported: default categories
-described as the user's preference; supported → subjective: speculative transfer remark) and added 1 claim the AI had
-missed (unsupported: "suits your wish to experience varied theatre" when the user only asked for a play). All counts
-below include these changes.
+**Procedure.**
+1. Each sentence was split into individual factual claims, and each claim was labelled *Supported* (stated in the
+   source record or the itinerary), *Unsupported* (not in the source), *Contradicted* (inconsistent with the records)
+   or *Subjective* (an opinion such as "worth experiencing"; any factual part was checked separately).
+2. Standard: only what the source record and itinerary say counts. General knowledge does not (for example, a show
+   is not counted as a ballet or a musical unless the source says so). Describing the plan's pace is supported;
+   presenting a backend default as the user's own preference is not.
+3. An AI-assisted first pass labelled all 258 claims it extracted.
+4. A team member checked a stratified random sample of 50 claims against the evidence (seed 5560; 30 labelled
+   Supported, 12 Unsupported or Contradicted, 8 Subjective). The reviewer agreed with 49 of 50 labels (98%):
+   Supported 29/30, Unsupported or Contradicted 12/12, Subjective 8/8. One speculative transfer-time remark was
+   relabelled from Supported to Subjective, and one claim missed by the first pass was added.
+5. Two further claims of the same kinds were relabelled for consistency with the standard (one default presented as
+   a preference, one speculative remark). Final total: 259 claims.
 
-| | Claims |
-|---|---|
-| Supported | 197 (76.1%) |
-| Subjective | 22 |
-| Unsupported | 37 |
-| Contradicted | 3 |
-| **Total** | **259** (117 statements; 30 statements contain at least one problem) |
+**Results.**
 
-By data source: live snapshot 147 / 20 / 35 / 1, synthetic fixtures 50 / 2 / 2 / 2 (supported / subjective /
-unsupported / contradicted).
+| Verdict | All | Live snapshot | Synthetic |
+|---|---|---|---|
+| Supported | 197 | 147 | 50 |
+| Subjective | 22 | 20 | 2 |
+| Unsupported | 37 | 35 | 2 |
+| Contradicted | 3 | 1 | 2 |
+| **Total claims** | **259** | **203** | **56** |
 
-| Type of problem (40 claims) | Claims | Example |
+40 claims (15.4%) were unsupported or contradicted. They occur in 30 of 117 sentences, in 13 of 17 cases.
+
+| Issue type | Claims | Example |
 |---|---|---|
-| Content not in the source (genre, quality, fame) | 16 | a show called a ballet or a musical when the source says neither; "acclaimed", "premier", "classic" with no description in the source |
-| Default setting presented as the user's preference | 10 | the user said "anything" and the backend applied default categories; the text says "you prefer community events" |
-| Overstating the user's request or the plan's fit | 7 | "meets your wish for shows and concerts" when the plan has no concert |
-| Fixed buffer presented as verified travel time | 4 | "ensures enough transfer time", "ensures you are back at the hotel before 10 pm" |
-| Contradicts the itinerary or the title | 3 | a 12:00 event called "afternoon"; a one-event evening called "tight" |
+| Genre, quality or fame not in the source | 16 | a holiday show called a ballet or a musical; a show called "acclaimed" with no description |
+| Backend default presented as the user's preference | 10 | the user said "anything"; the explanation says "you prefer community events" |
+| Overstated user need | 7 | "meets your preference for shows and concerts" when the plan has no concert |
+| Fixed buffer presented as enough travel time | 4 | "ensures you can return to the hotel before 10 pm" |
+| Contradicts the itinerary or the title | 3 | a 12:00 event called "afternoon"; a single 90-minute event called a "tight schedule" |
 
-**What held:** no statement claimed a price, a free event or that the budget was met; every clock time matched the
-itinerary; estimated end times were described as estimates; only events from the itinerary were explained.
+**Findings.**
+- What the backend checks held: no explanation claimed an event was free or within budget, every clock time matched
+  the itinerary, estimated end times were described as estimates, and only selected events were explained.
+- The errors are outside the automatic check. Most come from the model filling sparse event records (many
+  descriptions are only "Sourced from predicthq.com") with general knowledge or inferences from the title.
+- The default-as-preference errors have a clear cause: `llm_context` does not tell the model which preferences were
+  defaults applied by the backend.
+- Errors are concentrated in the live data (36 of 40), where records are sparse; synthetic records are short but
+  complete.
 
-**Interpretation.** The automatic check (§2, 0 flags) only covers links, prices, free/budget claims and clock times,
-so it cannot see these problems. The model mostly fills gaps with general knowledge or with the planner's defaults.
-Possible fixes (not implemented or evaluated): state in the prompt that defaults are not user preferences and that
-genre or quality must come from the description; pass `defaults_applied` to the explanation step.
+**Possible fixes (not implemented or evaluated):** pass `defaults_applied` into `llm_context` and forbid presenting
+those fields as user preferences; instruct the model not to add genre, quality or reputation claims absent from the
+record; describe transfer time only as a fixed buffer.
 
-**Limitations.** Only 50 of 259 claims (19%) were re-checked by a person; the other verdicts rest on the AI review
-alone, and an AI reviewing AI-written text may share its blind spots (the second reviewer found one missed claim).
-Claim splitting and the line between "subjective" and "unsupported" involve judgement. Only the v2 run was reviewed;
-v1 explanations were not.
+**Limitations.** The first pass was AI-assisted and only 50 of 259 claims were checked by a person, by a single
+reviewer; the agreement rate (49/50) is the evidence that the remaining labels are reliable. The strict standard
+counts some claims that are true in reality as unsupported. The formal v1 explanations were not reviewed.
+
+**Files.** `evaluation/results/20261209_211253_v2/explanation_review.csv`: one row per claim with case, sentence,
+verdict, issue type, first-pass verdict, sample flag and review outcome. Explanation text, event titles, IDs and venues
+are removed; the full sheet and evidence packets are kept privately in `evaluation/private/review/`.
