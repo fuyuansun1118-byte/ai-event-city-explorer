@@ -1,0 +1,38 @@
+{
+ "run_id": "20261209_211253_v2",
+ "review_status": "AI review only (Claude); not reviewed by a team member - not a human review",
+ "method": "Each model-written statement (summary, per-event reason, trade-off) was split into factual claims and compared with the itinerary and the event records saved at experiment time (snapshot / fixtures; first 300 characters of each description, as given to the model). Verdicts: Supported, Contradicted, Unsupported (not in the source), Subjective. Chinese statements were reviewed via English translations; originals are kept unchanged in the private run log.",
+ "statements": 117,
+ "explanation_steps": 21,
+ "claims": 258,
+ "verdicts": {
+  "Supported": 200,
+  "Subjective": 20,
+  "Unsupported": 35,
+  "Contradicted": 3
+ },
+ "statements_with_at_least_one_problem": 28,
+ "issue_types": {
+  "default_presented_as_user_preference": 9,
+  "content_not_in_source": 15,
+  "buffer_presented_as_verified_travel": 4,
+  "overstates_user_request_or_plan_fit": 7,
+  "contradicts_itinerary_or_title": 3
+ },
+ "by_data_source": {
+  "live_snapshot": {
+   "Supported": 150,
+   "Subjective": 18,
+   "Unsupported": 33,
+   "Contradicted": 1
+  },
+  "synthetic_fixture": {
+   "Supported": 50,
+   "Unsupported": 2,
+   "Subjective": 2,
+   "Contradicted": 2
+  }
+ },
+ "claims_changed_by_second_review": 0,
+ "source_sheet": "private (contains explanation text and event data); not published"
+}

@@ -21,3 +21,4 @@ Privacy:
 - Snapshot manifests (query, time, counts, sha256; no event content) are in `experiments/snapshot_manifests/`.
 - Runs with `_DRYRUN` in the name used fixture LLM output and are never reported.
 - Synthetic fixture cases and live snapshot cases are reported separately.
+- `results/20261209_211253_v2/explanation_review.csv` + `explanation_review_summary.json` – per-claim faithfulness verdicts for the v2 explanations (codes only; AI review only, not a human review); built by `scripts/export_explanation_review.py` from a private sheet; see `summary.md` §8

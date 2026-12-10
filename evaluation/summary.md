@@ -106,8 +106,8 @@ Every parse left the user's date, hours and budget unchanged (20/20 cases) and r
 | Model outputs rejected by backend validation and retried | 1 (M1 explanation; retry succeeded; the rejection reason is not logged) |
 
 The automatic check runs on the final outputs, which already passed the backend validator, so 0 flags is partly by
-construction. **Human review of the 124 statements against the source data has not been done yet** (sheet:
-private `manual_review.csv`).
+construction. **The v1 statements have not been reviewed by hand.** The v2 explanations were reviewed claim by claim
+(AI review only, no team second review); that review found unsupported content the automatic check cannot detect – see §8.
 
 ### Reliability, latency, tokens
 
@@ -274,3 +274,50 @@ S49, S50 (F18 still fails on other items); no case went from pass to fail.
 rule was adjusted after it missed F13 ("one sculpture expo"). The figures only show that the guards fix the errors they
 were built for without breaking other recorded cases. A fair comparison of v1, v2 and v2 + guards needs a new frozen
 blind set written by someone who has not seen these rules.
+
+## 8. Faithfulness review of the v2 explanations – AI review only
+
+**Status:** every claim was checked by an AI reviewer (Claude). The team decided not to add a second, human review,
+so **these figures are an AI-assisted review and must not be reported as a manual or human review**. The public files
+are produced by `scripts/export_explanation_review.py --no-second-review`, which writes this status into the output.
+
+**Method.** All model-written text of run `20261209_211253_v2` was reviewed: 21 explanation steps (17 cases, four of
+them with a revised plan), 117 statements (summaries, per-event reasons, trade-offs). Each statement was split into
+factual claims, and each claim was compared with the validated itinerary and with the event records saved at
+experiment time – the live snapshot (`d3c92118…`) or the synthetic fixtures, using the first 300 characters of each
+description, which is what the model received. No new searches were made. Verdicts: *Supported* (the source or the
+itinerary states it), *Contradicted*, *Unsupported* (the source does not provide it) and *Subjective* (opinions such
+as "worth it"; factual parts were checked separately). Chinese statements were reviewed through English
+translations; the original text is kept unchanged in the private run log. Wrong outputs are recorded as errors and
+were not edited. Public per-claim verdicts (codes only, no text or event data):
+`evaluation/results/20261209_211253_v2/explanation_review.csv`; totals: `explanation_review_summary.json`.
+
+| | Claims |
+|---|---|
+| Supported | 200 (77.5%) |
+| Subjective | 20 |
+| Unsupported | 35 |
+| Contradicted | 3 |
+| **Total** | **258** (117 statements; 28 statements contain at least one problem) |
+
+By data source: live snapshot 150 / 18 / 33 / 1, synthetic fixtures 50 / 2 / 2 / 2 (supported / subjective /
+unsupported / contradicted).
+
+| Type of problem (38 claims) | Claims | Example |
+|---|---|---|
+| Content not in the source (genre, quality, fame) | 15 | a show called a ballet or a musical when the source says neither; "acclaimed", "premier", "classic" with no description in the source |
+| Default setting presented as the user's preference | 9 | the user said "anything" and the backend applied default categories; the text says "you prefer community events" |
+| Overstating the user's request or the plan's fit | 7 | "meets your wish for shows and concerts" when the plan has no concert |
+| Fixed buffer presented as verified travel time | 4 | "ensures enough transfer time", "ensures you are back at the hotel before 10 pm" |
+| Contradicts the itinerary or the title | 3 | a 12:00 event called "afternoon"; a one-event evening called "tight" |
+
+**What held:** no statement claimed a price, a free event or that the budget was met; every clock time matched the
+itinerary; estimated end times were described as estimates; only events from the itinerary were explained.
+
+**Interpretation.** The automatic check (§2, 0 flags) only covers links, prices, free/budget claims and clock times,
+so it cannot see these problems. The model mostly fills gaps with general knowledge or with the planner's defaults.
+Possible fixes (not implemented or evaluated): state in the prompt that defaults are not user preferences and that
+genre or quality must come from the description; pass `defaults_applied` to the explanation step.
+
+**Limitations.** A single AI reviewer and no human check (an AI reviewing AI-written text may share its blind spots); claim splitting and the line between "subjective" and "unsupported" involve
+judgement; only the v2 run was reviewed.
