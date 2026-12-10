@@ -1,0 +1,11 @@
+{
+ "F14": {
+  "verdict": true,
+  "applies_to": ["v1", "v2"],
+  "question_reviewed": "You mentioned the evening, but your available hours are 08:00–11:30. Which should the plan follow?",
+  "required_intent": "询问用户是否愿意调整上午的可用窗口来安排晚间活动。询问保留上午窗口还是把窗口改到晚上也算命中。",
+  "reviewer": "YixinLiu6091 (team member)",
+  "reviewed_at": "2026-12-10",
+  "note": "Both versions produced the identical question from the backend time-window rule (source: backend_rule)."
+ }
+}

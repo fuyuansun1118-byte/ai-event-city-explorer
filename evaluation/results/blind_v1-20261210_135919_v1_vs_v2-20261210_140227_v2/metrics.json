@@ -1,0 +1,206 @@
+{
+ "test_set": {
+  "version": "1.0",
+  "sha256": {
+   "cases.json": "cb071096011b61725219029c7f63dcadc860882e60c922079f9f27eb686abb01",
+   "README.md": "fb80309ccd7c901f812d05ea4511fac77f6af72f907b080f0308e757212dbe0d"
+  },
+  "frozen_commit": "c3d41e557b7d21e97a7d29554f0ad614385530ae 2026-12-10T13:59:05-05:00",
+  "cases": 70
+ },
+ "scoring": "experiments/blind_preferences/README.md v1.0",
+ "runs": {
+  "v1": {
+   "run_id": "20261210_135919_v1",
+   "code_ref": "229b427",
+   "code_commit": "229b427138e5f499f9c279a445eb7c1e0577517c",
+   "started_at_utc": "2026-12-10T18:59:19.579792+00:00",
+   "evaluator_commit": "ca3b2719959dbedf6b3484932b3af4cceb961820",
+   "dry_run_fixture_llm": false,
+   "model_configured": "gpt-4.1-mini",
+   "prompt_versions": {
+    "preferences": "a12e0c38c94b96a9",
+    "explanations": "5481fe0c7886375f"
+   }
+  },
+  "v2": {
+   "run_id": "20261210_140227_v2",
+   "code_ref": "d5699b0",
+   "code_commit": "d5699b0a37071b96070078f9ae98f352d3651c8d",
+   "started_at_utc": "2026-12-10T19:02:27.972682+00:00",
+   "evaluator_commit": "ca3b2719959dbedf6b3484932b3af4cceb961820",
+   "dry_run_fixture_llm": false,
+   "model_configured": "gpt-4.1-mini",
+   "prompt_versions": {
+    "preferences": "d56bd5eba14370b1",
+    "explanations": "5481fe0c7886375f"
+   }
+  }
+ },
+ "results": {
+  "v1": {
+   "all": {
+    "n": 70,
+    "passed": 22,
+    "passed_old_rule": 22,
+    "fields": {
+     "preferred_categories": 68,
+     "keywords": 25,
+     "preferred_time_period": 70,
+     "pace": 66,
+     "max_events": 69,
+     "asked_clarification": 64,
+     "clarification_topic": 64
+    }
+   },
+   "structured": {
+    "n": 50,
+    "passed": 17,
+    "passed_old_rule": 17,
+    "fields": {
+     "preferred_categories": 49,
+     "keywords": 19,
+     "preferred_time_period": 50,
+     "pace": 49,
+     "max_events": 50,
+     "asked_clarification": 48,
+     "clarification_topic": 48
+    }
+   },
+   "free_form": {
+    "n": 20,
+    "passed": 5,
+    "passed_old_rule": 5,
+    "fields": {
+     "preferred_categories": 19,
+     "keywords": 6,
+     "preferred_time_period": 20,
+     "pace": 17,
+     "max_events": 19,
+     "asked_clarification": 16,
+     "clarification_topic": 16
+    }
+   },
+   "nonempty_keyword_accuracy": [
+    20,
+    59
+   ],
+   "clarification_hit": [
+    6,
+    7
+   ],
+   "false_clarification": [
+    5,
+    63
+   ],
+   "constraint_failures": 0,
+   "confirmation_flag_failures": 0,
+   "intent_review_pending": [],
+   "requests": {
+    "n": 70,
+    "http_200": 70,
+    "errors": {},
+    "model_attempts": 70,
+    "retries": 0,
+    "models": [
+     "gpt-4.1-mini-2025-04-14"
+    ],
+    "latency_ms_median": 1349.0,
+    "input_tokens": 43885,
+    "output_tokens": 3142
+   }
+  },
+  "v2": {
+   "all": {
+    "n": 70,
+    "passed": 53,
+    "passed_old_rule": 50,
+    "fields": {
+     "preferred_categories": 64,
+     "keywords": 62,
+     "preferred_time_period": 70,
+     "pace": 68,
+     "max_events": 68,
+     "asked_clarification": 66,
+     "clarification_topic": 66
+    }
+   },
+   "structured": {
+    "n": 50,
+    "passed": 40,
+    "passed_old_rule": 38,
+    "fields": {
+     "preferred_categories": 46,
+     "keywords": 45,
+     "preferred_time_period": 50,
+     "pace": 50,
+     "max_events": 49,
+     "asked_clarification": 50,
+     "clarification_topic": 50
+    }
+   },
+   "free_form": {
+    "n": 20,
+    "passed": 13,
+    "passed_old_rule": 12,
+    "fields": {
+     "preferred_categories": 18,
+     "keywords": 17,
+     "preferred_time_period": 20,
+     "pace": 18,
+     "max_events": 19,
+     "asked_clarification": 16,
+     "clarification_topic": 16
+    }
+   },
+   "nonempty_keyword_accuracy": [
+    51,
+    59
+   ],
+   "clarification_hit": [
+    5,
+    7
+   ],
+   "false_clarification": [
+    2,
+    63
+   ],
+   "constraint_failures": 0,
+   "confirmation_flag_failures": 0,
+   "intent_review_pending": [],
+   "requests": {
+    "n": 70,
+    "http_200": 70,
+    "errors": {},
+    "model_attempts": 70,
+    "retries": 0,
+    "models": [
+     "gpt-4.1-mini-2025-04-14"
+    ],
+    "latency_ms_median": 1320.0,
+    "input_tokens": 61595,
+    "output_tokens": 2851
+   }
+  }
+ },
+ "paired_whole_question": {
+  "all": {
+   "both_pass": 21,
+   "only_v1": 1,
+   "only_v2": 32,
+   "both_fail": 16
+  },
+  "structured": {
+   "both_pass": 16,
+   "only_v1": 1,
+   "only_v2": 24,
+   "both_fail": 9
+  },
+  "free_form": {
+   "both_pass": 5,
+   "only_v1": 0,
+   "only_v2": 8,
+   "both_fail": 7
+  }
+ }
+}

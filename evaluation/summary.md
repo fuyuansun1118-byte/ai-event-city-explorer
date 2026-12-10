@@ -189,3 +189,57 @@ Findings:
 - Time period (N4, T4) is still inferred where the text does not state it; the prompt change did not fix it.
 - The same M1 explanation was rejected by validation once and retried in both runs.
 - v1 and v2 each ran once; differences of one or two cases are within what repeated runs could change.
+
+## 6. Blind test of preference parsing (70 frozen cases)
+
+To get a test the fixes were not tuned on, a separate set of 70 requests with gold answers was written and frozen
+before any model saw it: `experiments/blind_preferences/` (v1.0; S01–S50 structured – gold fields written first, then
+the sentence; F01–F20 free-form). It was committed in `c3d41e5` (2026-12-10 13:59:05 ET), before both runs, and its
+SHA256 checksums were verified at run time. Scoring follows the frozen README: seven items per case; a case passes
+only if all seven are correct, the constraints are returned unchanged and `requires_confirmation` is true.
+F14 required a human check of the clarification intent; one team member judged the identical question produced by
+both versions as a hit (`intent_review.json`).
+
+Each version ran its own code in a separate git worktree on the same 70 requests (`scripts/blind_eval.py`):
+v1 = `229b427` (same code as the formal run `fc655c2`, preference prompt `a12e0c38c94b96a9`);
+v2 = `d5699b0` (post-hoc fix, preference prompt `d56bd5eba14370b1`). Model gpt-4.1-mini-2025-04-14, real calls,
+one run per version, 2026-12-10 18:59–19:04 UTC. Results: `evaluation/results/blind_v1-20261210_135919_v1_vs_v2-20261210_140227_v2/`.
+
+| | v1 | v2 |
+|---|---|---|
+| **Whole-case pass, all** | **22/70** | **53/70** |
+| Structured (S) | 17/50 | 40/50 |
+| Free-form (F) | 5/20 | 13/20 |
+| Categories | 68/70 | 64/70 |
+| Keywords | 25/70 | 62/70 |
+| Keywords, cases with non-empty gold | 20/59 | 51/59 |
+| Time period | 70/70 | 70/70 |
+| Pace | 66/70 | 68/70 |
+| Event count | 69/70 | 68/70 |
+| Asked a question when (and only when) needed | 64/70 | 66/70 |
+| Clarification topic | 64/70 | 66/70 |
+| Clarification cases hit (asked + right topic) | 6/7 | 5/7 |
+| Unneeded questions on no-clarification cases | 5/63 | 2/63 |
+| Constraint changes / missing confirmation flag | 0 / 0 | 0 / 0 |
+| Continuity metric (old scoring rules) | 22/70 | 50/70 |
+| Requests OK / retries | 70/70 / 0 | 70/70 / 0 |
+| Median latency | 1.35 s | 1.32 s |
+| Tokens in + out (estimated cost at $0.40/$1.60 per 1M) | 43,885 + 3,142 ($0.0226) | 61,595 + 2,851 ($0.0292) |
+
+Paired whole-case outcome (same case, both versions): both pass 21, only v1 1,
+only v2 32, both fail 16 (structured 16/1/24/9;
+free-form 5/0/8/7).
+
+Findings:
+- The gain comes almost entirely from keywords: v1 returned Chinese or generic words in most cases; v2 returned
+  English search terms. Remaining v2 keyword misses are near-variants of the gold terms ("puppet" vs. "puppetry /
+  puppet show", "tea culture" vs. "tea", "clean-up" + "volunteer" vs. "community cleanup"), plus one omission (F16).
+- v2 is worse on categories (68 → 64): "chamber music" mapped to performing-arts (S05), an extra category added (S22),
+  and a vague request (F19) answered with guessed categories instead of a question. For "any type of event" v2
+  listed all seven categories instead of leaving the default in S49 and S50 (v1 did so in S49 only), which the
+  rules count as wrong.
+- The count rule added in v2 over-generalises: S14 ("看排球赛事") and F18 received `max_events` = 1 without a stated
+  count. S14 is the only case v1 passed and v2 failed.
+- Both versions kept every constraint unchanged and always required confirmation; no request failed.
+- Limitations: one run per version (model output can vary between runs); a single team member reviewed F14; the
+  free-form subset has 20 cases; the blind set tests parsing only – scheduling and explanations are covered by §2.

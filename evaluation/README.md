@@ -11,6 +11,7 @@ Experiment design and how to run: `docs/06_EXPERIMENT_ZH.md`.
 - Regenerate from the private run directory: `python scripts/export_results.py evaluation/private/runs/<run_id> ...`
   (the command used is in `summary.md`/`run_manifest.json`); it re-derives `metrics.json` from the CSVs as a check.
 
+- `results/blind_v1-…_vs_v2-…/` – blind test (70 frozen cases, `experiments/blind_preferences/`): per-case scores for v1 and v2, metrics, F14 human review; run with `scripts/blind_eval.py`
 - `COMMIT_MAP.md` – original commit IDs used in the records → corresponding commits in `main` (identical code)
 
 Privacy:
