@@ -402,3 +402,45 @@ def test_simplified_format_rejects_overlapping_events(api):
 
 def test_window_check_does_not_break_valid_planner_output(api):
     assert api(Scripted(good_explanation())).post('/llm/explanations', json=context()).status_code == 200
+
+
+# ------------------------------------------------------------ keywords must be English search terms
+# Phrasings below are deliberately NOT taken from experiments/scenarios.json (held out from the evaluation).
+
+def test_non_english_keyword_is_retried_and_corrected(api):
+    llm = Scripted(prefs_reply(keywords=['摇滚']), prefs_reply(keywords=['rock']))
+    d = api(llm).post('/llm/preferences', json={'user_text': '周六想看摇滚现场', 'constraints': CONSTRAINTS}).json()
+    assert d['preferences']['keywords'] == ['rock'] and d['llm']['attempts'] == 2
+    assert 'translate every keyword into English' in llm.calls[1]['input_text']
+
+
+def test_non_english_keywords_twice_fail_cleanly(api):
+    bad = prefs_reply(keywords=['冰球比赛'])
+    r = api(Scripted(bad, bad)).post('/llm/preferences', json={'user_text': '想看冰球', 'constraints': CONSTRAINTS})
+    assert r.status_code == 502 and r.json()['error']['code'] == 'LLM_INVALID_OUTPUT'
+
+
+def test_generic_words_are_dropped_and_reported(api):
+    llm = Scripted(prefs_reply(keywords=['Stand-up  Comedy', 'show', 'evening', 'stand-up comedy']))
+    d = api(llm).post('/llm/preferences', json={'user_text': '晚上看场脱口秀', 'constraints': CONSTRAINTS}).json()
+    assert d['preferences']['keywords'] == ['stand-up comedy']
+    assert d['dropped_keywords'] == ['show', 'evening'] and d['llm']['attempts'] == 1
+
+
+def test_prompt_requires_english_keywords(api):
+    llm = Scripted(prefs_reply())
+    api(llm).post('/llm/preferences', json={'user_text': 'hockey tonight', 'constraints': CONSTRAINTS})
+    assert 'ALWAYS translate' in llm.calls[0]['instructions']
+
+
+def test_english_keyword_matches_english_event_text_in_planner():
+    from app.llm import clean_keywords
+    kw, _ = clean_keywords(['Jazz'])
+    assert kw == ['jazz'] and kw[0] in 'Live Jazz Trio at the club'.casefold()
+
+
+def test_prompt_rules_for_count_period_and_pace(api):
+    llm = Scripted(prefs_reply())
+    api(llm).post('/llm/preferences', json={'user_text': 'one hockey game', 'constraints': CONSTRAINTS})
+    ins = llm.calls[0]['instructions']
+    assert '一场' in ins and 'only if the TEXT names that time of day' in ins and 'not a pace' in ins

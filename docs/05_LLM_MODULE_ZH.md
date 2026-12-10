@@ -52,6 +52,8 @@
 ```
 - `preferences` 可以直接作为 `POST /plan` 的 `preferences`；`max_events` 不为 null 时传给 `/plan` 的 `max_events`。
 - 文字中看不出类别或节奏时，使用 planner 的默认值，并在 `defaults_applied` 中注明。
+- `keywords` 必须是**英文**搜索词（活动数据是英文的，规则排程按子串匹配标题和描述）：模型返回非英文关键词会被判为无效并重试一次；"show""evening""concert" 这类泛泛的词会被去掉，去掉的词列在 `dropped_keywords` 里。
+- 时段和节奏只在原话明确说到时才填写，不从可用时间推断；"一场""一个"这类说法会解析成 `max_events`。
 - `clarification_questions` 和 `requires_confirmation` 是两回事：前者是需要用户回答的问题（可以为空）；后者**始终为 true**，表示模型解析出的偏好要先显示给用户，用户确认（或修改）后才能用于 `POST /plan`，即使没有任何问题也一样。
 - `clarification_questions[]` 包含 `topic`（date / available_time / budget / category / time_period / pace / other）、`question`、`reason`、`source`。前端显示这些问题，**由用户自己修改表单**后再调用 `/plan`。
 

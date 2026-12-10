@@ -9,8 +9,9 @@ token log lines that fall inside the run window. Writes (public):
   evaluation/results/<run_id>/parse_scores.csv one row per scored parse field (group B)
   evaluation/results/<run_id>/llm_calls.csv    one row per LLM endpoint call (group B)
   evaluation/results/<run_id>/metrics.json     aggregates, each recomputable from the CSVs above
-  evaluation/run_manifest.json                 code version, model, prompts, environment, snapshot identity
-  evaluation/figures/*.png                     only if matplotlib is installed
+  evaluation/results/<run_id>/run_manifest.json code version, model, prompts, environment, snapshot identity
+  evaluation/run_manifest.json                 same, only with --primary (the run behind the headline numbers)
+  evaluation/figures/<run_id>/*.png            only if matplotlib is installed
 
 Real PredictHQ event titles, descriptions, venues and IDs are not written; live itineraries are
 compared through counts and equality flags only. Fixture (dry-run) runs are refused.
@@ -258,7 +259,7 @@ def metrics(rows, calls, parse_rows, usage_lines, price_in, price_out):
 
 def write_csv(path, rows):
     with open(path, 'w', newline='', encoding='utf-8') as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator='\n')
         w.writeheader()
         w.writerows(rows)
 
@@ -333,6 +334,8 @@ def main():
     ap.add_argument('--price-checked', default='')
     ap.add_argument('--run-os', default='', help='OS of the machine that ran the experiment')
     ap.add_argument('--run-packages', default='', help='JSON of package versions on the run machine')
+    ap.add_argument('--primary', action='store_true',
+                    help='Also write evaluation/run_manifest.json (only for the run reported as the main result)')
     a = ap.parse_args()
 
     manifest, records, datasets = load(a.run_dir)
@@ -384,9 +387,11 @@ def main():
         'private_artifacts_not_published': ['runs.jsonl (model text, real event titles/IDs)', 'live snapshot file',
                                             'manual_review.csv', 'logs/llm_usage.jsonl', '.env'],
     }
-    (ROOT / 'evaluation' / 'run_manifest.json').write_text(json.dumps(run_manifest, ensure_ascii=False, indent=1) + '\n',
-                                                           encoding='utf-8')
-    made = figures(out, ROOT / 'evaluation' / 'figures', m, rows, calls)
+    text = json.dumps(run_manifest, ensure_ascii=False, indent=1) + '\n'
+    (out / 'run_manifest.json').write_text(text, encoding='utf-8')
+    if a.primary:  # the run the report's headline numbers come from
+        (ROOT / 'evaluation' / 'run_manifest.json').write_text(text, encoding='utf-8')
+    made = figures(out, ROOT / 'evaluation' / 'figures' / manifest['run_id'], m, rows, calls)
     print(f'Wrote {out.relative_to(ROOT)} ({len(rows)} method runs, {len(calls)} LLM endpoint calls, '
           f'{len(parse_rows)} parse field scores); traceability check: {"PASS" if ok else "FAIL"}')
     for p in made:

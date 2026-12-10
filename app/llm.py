@@ -78,6 +78,8 @@ class PreferenceResponse(BaseModel):
     preferences: Preferences
     max_events: int | None = Field(None, description='Only if the user stated a number; pass to POST /plan max_events.')
     defaults_applied: list[str]
+    dropped_keywords: list[str] = Field(default_factory=list,
+                                        description='Generic words the model returned that were removed from keywords.')
     clarification_questions: list[ClarificationQuestion] = Field(
         description='Open questions the model or backend could not resolve; the user answers them.')
     requires_confirmation: bool = Field(
@@ -347,16 +349,51 @@ Rules:
   states or implies a date, time range or budget that differs from the form, do NOT pick one: add a
   clarification question (topic date, available_time or budget) asking which value to use.
 - preferred_categories from: {', '.join(CATEGORIES)}. Include only what the text supports; [] if no clue.
-- keywords: short English search words the user actually mentioned (e.g. "jazz"), at most 5. Never add
-  words the user did not express.
-- preferred_time_period: morning / afternoon / evening, or null. "Late night" after midnight is not
-  supported: ask a question instead.
-- pace: relaxed / balanced / busy, or null if not stated. "轻松一点" / "not rushed" = relaxed.
-- max_events: only if the user states a number of events; otherwise null. Do not derive it from pace.
+- keywords: the specific things the user wants to find (genre, artist, team, sport, activity), written as
+  short ENGLISH search terms that could appear in an English event listing, at most 5. Event data is in
+  English, so ALWAYS translate: e.g. 摇滚 -> "rock", 冰球 -> "hockey", 脱口秀 -> "stand-up comedy". Do NOT
+  include category names or generic words (concert, music, show, event, performance, play, theatre, sports,
+  game, festival), time words (evening, tonight, 晚上), pace words (relaxed) or price/budget wording.
+  Use [] if the user names nothing more specific than a category. Never add things the user did not express.
+- preferred_time_period: morning / afternoon / evening, only if the TEXT names that time of day; otherwise
+  null. Do not infer it from the form's available hours, and use null if the text spans several periods
+  (e.g. "afternoon to evening"). "Late night" after midnight is not supported: ask a question instead.
+- pace: relaxed / balanced / busy, only if the text says how busy the day should be ("轻松一点" / "not
+  rushed" = relaxed); otherwise null. "就行" / "that's enough" alone is not a pace.
+- max_events: the number of events when the user states or clearly implies a count, including "a/one
+  <event>" (一场, 一个, 看一场比赛 = 1; 两个活动 = 2; "just one show" = 1); otherwise null. Do not derive it
+  from pace or from how many things the user listed as interests.
 - If a wish is genuinely ambiguous (e.g. "something cheap" while no budget is set, "cultural stuff"), keep
   what you are sure about and add a clarification question instead of guessing.
 - Write questions and reasons in the same language as the user's text, each under 30 words.
 - Never invent events, prices, times or links."""
+
+
+# Event listings are English, and the planner matches keywords as substrings of title + description.
+_KEYWORD_OK = re.compile(r"^[a-z0-9][a-z0-9 .'&+/-]{0,39}$")
+GENERIC_KEYWORDS = frozenset('''
+concert concerts music live music show shows event events activity activities performance performances theater
+theatre play plays sport sports game games match festival festivals community conference expo exhibition
+evening morning afternoon night tonight today tomorrow weekend relaxed relaxing relax chill fun cheap
+budget affordable free price nyc new york
+'''.split()) | {'live music', 'new york'}
+
+
+def clean_keywords(raw_keywords):
+    """Require English search terms (retry otherwise) and drop generic words. Returns (keywords, dropped)."""
+    keywords, dropped = [], []
+    for k in raw_keywords:
+        k = ' '.join(str(k).split()).casefold()
+        if not k:
+            continue
+        if not _KEYWORD_OK.match(k):
+            raise LLMOutputError(f'keyword "{k}" is not a short English search term. Event data is in English: '
+                                 'translate every keyword into English (e.g. 摇滚 -> "rock").')
+        if k in GENERIC_KEYWORDS:
+            dropped.append(k)
+        elif k not in keywords:
+            keywords.append(k)
+    return keywords[:5], dropped
 
 
 def _period_conflicts(period: str | None, c: Constraints) -> list[ClarificationQuestion]:
@@ -395,10 +432,10 @@ def understand_preferences(req: PreferenceRequest, client) -> PreferenceResponse
         if max_events is not None and (not isinstance(max_events, int) or not 1 <= max_events <= 6):
             raise LLMOutputError('max_events must be an integer from 1 to 6, or null.')
         questions = [ClarificationQuestion(**q, source='model') for q in raw['clarification_questions']]
-        keywords = [str(k).strip()[:80] for k in raw['keywords'] if str(k).strip()][:5]
-        return cats, keywords, raw, questions
+        keywords, dropped = clean_keywords(raw['keywords'])
+        return cats, (keywords, dropped), raw, questions
 
-    (cats, keywords, raw, questions), info = _run(
+    (cats, (keywords, dropped), raw, questions), info = _run(
         client, task='preferences', instructions=PREFERENCE_INSTRUCTIONS, input_text=input_text,
         schema_name='preferences', schema=PREFERENCE_SCHEMA, parse=parse, context={'text': req.user_text})
 
@@ -415,7 +452,7 @@ def understand_preferences(req: PreferenceRequest, client) -> PreferenceResponse
     questions += _period_conflicts(prefs.preferred_time_period, c)
     # Rule 1: the constraints in the response are the request's object, never model output.
     return PreferenceResponse(constraints=c, preferences=prefs, max_events=raw['max_events'],
-                              defaults_applied=defaults, clarification_questions=questions,
+                              defaults_applied=defaults, dropped_keywords=dropped, clarification_questions=questions,
                               requires_confirmation=True, llm=info)
 
 
