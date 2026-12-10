@@ -1,0 +1,164 @@
+{
+ "run_id": "20261209_211253_v2",
+ "started_at": "2026-12-09T21:12:53.412043-05:00",
+ "execution": "in-process FastAPI TestClient on the developer laptop (not Docker)",
+ "dry_run_fixture_llm": false,
+ "git": {
+  "commit": "d5699b0a37071b96070078f9ae98f352d3651c8d",
+  "branch": "integration",
+  "dirty": false
+ },
+ "code_sha256": {
+  "app/planner.py": "b172b6b87fd8b45e30b3d71b092391f7afeb64eb7601e98cf4d09ffa0dcac1ad",
+  "app/llm.py": "7d393df4643a2796bd1a70663e7fbfb55033cf26f7a6a81434fa96efc14ba8ec",
+  "app/snapshot.py": "d071a331e87303fa6a83cd58ea962eeb0d9653cfc1bcd668d77fba3a7c54e15d",
+  "experiments/evaluate.py": "32ae0f71aac3365495a592708c8912b1c51be38fab1e12fc42a66917d92e9ab5",
+  "scripts/run_experiment.py": "f943488ca91e1a7e57338c8087d0b99ee86d61183fe270af71f896117a618785"
+ },
+ "scenarios_file": {
+  "version": "2026-12-09.1",
+  "sha256": "977abe188c247b2af40ec45a77190307f993db6a48f80c6bd21ee96da872b60c"
+ },
+ "groups": [
+  "A",
+  "B"
+ ],
+ "repeat": 1,
+ "scenario_ids": [
+  "N1",
+  "N2",
+  "N3",
+  "N4",
+  "P1",
+  "P2",
+  "P3",
+  "P4",
+  "T1",
+  "T2",
+  "T3",
+  "T4",
+  "M1",
+  "M2",
+  "M3",
+  "M4",
+  "R1",
+  "R2",
+  "R3",
+  "R4"
+ ],
+ "llm": {
+  "provider": "openai",
+  "configured_model": "gpt-4.1-mini",
+  "endpoint": "https://api.openai.com/v1/responses",
+  "params": {
+   "max_output_tokens": 1500,
+   "store": false,
+   "temperature": "provider default",
+   "structured_output": "json_schema strict",
+   "max_attempts": 2
+  },
+  "prompt_versions": {
+   "preferences": "d56bd5eba14370b1",
+   "explanations": "5481fe0c7886375f"
+  }
+ },
+ "models_returned": [
+  "gpt-4.1-mini-2025-04-14"
+ ],
+ "environment": {
+  "python": "3.13.9",
+  "os": "macOS (Apple silicon MacBook Air), Python venv",
+  "packages": {
+   "fastapi": "0.162.0",
+   "pydantic": "2.14.4",
+   "pydantic_core": "2.50.5",
+   "httpx": "0.28.1",
+   "starlette": "1.10.0",
+   "uvicorn": "0.54.0",
+   "python-dotenv": "1.2.1"
+  },
+  "packages_source": "recorded from the run machine"
+ },
+ "event_data": [
+  {
+   "date": "2026-12-12",
+   "data_mode": "live_snapshot",
+   "sha256": "d3c92118beab65ded665079593e91dcb8ca15e7eb8d265f3c4d03eaec272002c",
+   "event_count": 726,
+   "fetched_at": "2026-12-10T01:12:18.369936+00:00",
+   "radius_km": 30,
+   "file": "live_2026-12-12_20261209_201218.json"
+  },
+  {
+   "date": "2030-01-10",
+   "data_mode": "synthetic_fixture",
+   "sha256": "12ce1f3e018769ae2d81eba19e56d11c971ba55e1f7d3a57e51d50860d6e5979",
+   "event_count": 2,
+   "fetched_at": null,
+   "radius_km": 50,
+   "file": "T1_overlap.json"
+  },
+  {
+   "date": "2030-01-11",
+   "data_mode": "synthetic_fixture",
+   "sha256": "7a40fca7338e7a6e1afc3a2e26d057d76eb6387ac269e17b8a3e68d10453574c",
+   "event_count": 2,
+   "fetched_at": null,
+   "radius_km": 50,
+   "file": "T2_buffer.json"
+  },
+  {
+   "date": "2030-01-12",
+   "data_mode": "synthetic_fixture",
+   "sha256": "39ace0492f9247beb28874dfaf32165fe58605a669b523fab09f63b0631af7a4",
+   "event_count": 2,
+   "fetched_at": null,
+   "radius_km": 50,
+   "file": "T3_outside_window.json"
+  },
+  {
+   "date": "2030-01-13",
+   "data_mode": "synthetic_fixture",
+   "sha256": "49414af19c92ba072043597b1d020b9878de79dee4a28572f5e799414559ec0f",
+   "event_count": 5,
+   "fetched_at": null,
+   "radius_km": 50,
+   "file": "T4_count_limit.json"
+  },
+  {
+   "date": "2030-01-14",
+   "data_mode": "synthetic_fixture",
+   "sha256": "2deae859f3033a93bc93ebe2ed1b112639feca92103b8c1241d495ab1b7b69eb",
+   "event_count": 2,
+   "fetched_at": null,
+   "radius_km": 50,
+   "file": "M3_unknown_start.json"
+  },
+  {
+   "date": "2030-01-15",
+   "data_mode": "synthetic_fixture",
+   "sha256": "f7efbfe999d60f4f697fd8873c5760b566cf2ecc2930753fe455cf010ec895a1",
+   "event_count": 2,
+   "fetched_at": null,
+   "radius_km": 50,
+   "file": "M4_missing_end.json"
+  },
+  {
+   "date": "2030-01-16",
+   "data_mode": "synthetic_fixture",
+   "sha256": "ca0fbc48010c96d9fd3f4dd14b06170b5778741aef3f2fa242789222922c5951",
+   "event_count": 2,
+   "fetched_at": null,
+   "radius_km": 50,
+   "file": "R4_no_feasible.json"
+  }
+ ],
+ "public_snapshot_manifests": "experiments/snapshot_manifests/ (query, time, counts, sha256; no event content)",
+ "private_artifacts_not_published": [
+  "runs.jsonl (model text, real event titles/IDs)",
+  "live snapshot file",
+  "manual_review.csv",
+  "logs/llm_usage.jsonl",
+  ".env"
+ ]
+}

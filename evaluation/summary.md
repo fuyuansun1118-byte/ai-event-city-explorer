@@ -134,12 +134,12 @@ entirely the two LLM calls.
 4. **Clarification:** P4 ("别太贵") correctly triggered a budget question; the model did not ask about the vague
    category, so the pre-written category answer was not applied and B's categories differed from A's.
 
-No fix was applied after seeing these results; a prompt or post-processing change would be a new version and must be
-evaluated in a separate, labelled run.
+These results are reported unchanged. A fix designed after seeing them was evaluated separately as v2 (§5).
 
 ## 4. Limitations
 
 - 20 cases, one repetition, one snapshot date: descriptive results only; no significance testing or generalisation.
+- The gold answers are not fully consistent for event counts (see §5).
 - Gold answers and expected behaviours were written by the team before the run; no second annotator.
 - Keyword scoring is strict exact-set matching.
 - Explanation faithfulness is checked automatically (regex for links, prices, free/budget claims, clock times);
@@ -147,3 +147,45 @@ evaluated in a separate, labelled run.
 - No verified ticket prices exist in the data, so budget satisfaction could not be evaluated.
 - Run in-process on one laptop, not in Docker.
 - No user study: these results say nothing about user satisfaction or task speed.
+
+## 5. Post-hoc fix (v2) – run `20261209_211253_v2`
+
+**Status: exploratory, not a replacement for the formal run.** The fix was designed after inspecting the v1 results
+on these same 20 cases, so v2 numbers are optimistically biased and are not an independent test.
+
+What changed (preference parsing only; planner, explanation prompt, scenarios, gold answers and snapshot unchanged):
+- Keywords must be English search terms (the event data is English); a non-English keyword is rejected and retried
+  once; generic words (show, concert, evening, …) are removed and reported in `dropped_keywords`.
+- Prompt rules: phrases such as "一场 / 一个 / just one" set `max_events`; time period and pace only when the text states them.
+- Six new unit tests use phrasings that do not appear in the 20 evaluation cases.
+
+Run conditions: commit `d5699b0` (branch `integration`, clean), preference prompt `d56bd5eba14370b1` (v1: `a12e0c38c94b96a9`),
+explanation prompt unchanged, same snapshot (`d3c92118…`), same 20 cases × A/B = 40 method runs, real gpt-4.1-mini calls.
+
+| | v1 (formal) | v2 (post-hoc) |
+|---|---|---|
+| Parse fields correct | 103/126 (81.7%) | 118/126 (93.7%) |
+| Fully correct parses | 2/21 | 15/21 |
+| keywords | 2/21 | 18/21 |
+| max_events | 20/21 | 18/21 |
+| pace | 20/21 | 21/21 |
+| preferred_time_period | 19/21 | 19/21 |
+| preferred_categories / clarification decisions | 20/20 / 21/21 | 20/20 / 21/21 |
+| B itinerary identical to A | 15/20 | 18/20 |
+| B expected-behaviour checks (live) | 5/6 | 6/6 |
+| Time/ID/buffer violations (all 40 runs) | 0 | 0 |
+| Explanation IDs only from itinerary; auto-flagged statements; price warnings | 17/17; 0/124; 17/17 | 17/17; 0/117; 17/17 |
+| LLM calls / attempts / retries / failures | 42 / 43 / 1 / 0 | 42 / 43 / 1 / 0 |
+| Median latency preferences / explanations | 1.30 s / 4.44 s | 1.23 s / 3.45 s |
+| Tokens (in + out), estimated cost | 32,193 + 6,228, $0.023 | 36,558 + 5,749, $0.024 |
+
+Findings:
+- Keywords are now English (P1 "jazz", P2 "basketball") and match the same events as the baseline; the remaining
+  keyword mismatches are arguable extractions ("musical" for 音乐剧 in N2, "drama" in M3, "cultural" in P4).
+- The count rule fixed P2 but was over-applied: T3 ("中间想听音乐会") received `max_events` = 1 although no count was stated.
+- **Gold-answer inconsistency found:** "看一场…" is gold = 1 in P2 and N4 but gold = null in M3 ("想看一场戏剧表演"), and N2
+  ("看场演出") is gold = null. The gold file was not edited after the runs; both v1 and v2 are scored against the same
+  pre-registered answers, so part of the max_events change reflects this inconsistency rather than model behaviour.
+- Time period (N4, T4) is still inferred where the text does not state it; the prompt change did not fix it.
+- The same M1 explanation was rejected by validation once and retried in both runs.
+- v1 and v2 each ran once; differences of one or two cases are within what repeated runs could change.
