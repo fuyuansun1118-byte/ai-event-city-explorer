@@ -1,0 +1,2153 @@
+{
+  "version": "1.0",
+  "status": "frozen",
+  "endpoint": "POST /llm/preferences",
+  "cases": [
+    {
+      "id": "S01",
+      "group": "structured",
+      "request": {
+        "user_text": "下午优先找朋克现场，悠着点，最多排两项。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "concerts"
+        ],
+        "keyword_groups": [
+          [
+            "punk",
+            "punk rock"
+          ]
+        ],
+        "preferred_time_period": "afternoon",
+        "pace": "relaxed",
+        "max_events": 2,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S02",
+      "group": "structured",
+      "request": {
+        "user_text": "上午想听蓝草音乐，给我留一个活动名额。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "concerts"
+        ],
+        "keyword_groups": [
+          [
+            "bluegrass"
+          ]
+        ],
+        "preferred_time_period": "morning",
+        "pace": null,
+        "max_events": 1,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S03",
+      "group": "structured",
+      "request": {
+        "user_text": "Fill the evening with soul gigs. I want a packed schedule.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "concerts"
+        ],
+        "keyword_groups": [
+          [
+            "soul"
+          ]
+        ],
+        "preferred_time_period": "evening",
+        "pace": "busy",
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S04",
+      "group": "structured",
+      "request": {
+        "user_text": "独立摇滚现场优先，行程疏密适中，三项封顶。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "concerts"
+        ],
+        "keyword_groups": [
+          [
+            "indie rock"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": "balanced",
+        "max_events": 3,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S05",
+      "group": "structured",
+      "request": {
+        "user_text": "午后有没有室内乐演出值得去？",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "concerts"
+        ],
+        "keyword_groups": [
+          [
+            "chamber music"
+          ]
+        ],
+        "preferred_time_period": "afternoon",
+        "pace": null,
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S06",
+      "group": "structured",
+      "request": {
+        "user_text": "I'd like concerts featuring flamenco guitar.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "concerts"
+        ],
+        "keyword_groups": [
+          [
+            "flamenco guitar"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": null,
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S07",
+      "group": "structured",
+      "request": {
+        "user_text": "上午想看芭蕾，整个安排轻松些。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "performing-arts"
+        ],
+        "keyword_groups": [
+          [
+            "ballet"
+          ]
+        ],
+        "preferred_time_period": "morning",
+        "pace": "relaxed",
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S08",
+      "group": "structured",
+      "request": {
+        "user_text": "For the afternoon, look for puppet performances and cap the itinerary at two events.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "performing-arts"
+        ],
+        "keyword_groups": [
+          [
+            "puppetry",
+            "puppet show",
+            "puppet theatre",
+            "puppet theater"
+          ]
+        ],
+        "preferred_time_period": "afternoon",
+        "pace": null,
+        "max_events": 2,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S09",
+      "group": "structured",
+      "request": {
+        "user_text": "多塞点单口喜剧进去，最多四项，我喜欢排得满满的。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "performing-arts"
+        ],
+        "keyword_groups": [
+          [
+            "stand-up comedy",
+            "stand up comedy",
+            "standup comedy"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": "busy",
+        "max_events": 4,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S10",
+      "group": "structured",
+      "request": {
+        "user_text": "今晚想看默剧，安排别太松也别太满。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "performing-arts"
+        ],
+        "keyword_groups": [
+          [
+            "mime"
+          ]
+        ],
+        "preferred_time_period": "evening",
+        "pace": "balanced",
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S11",
+      "group": "structured",
+      "request": {
+        "user_text": "踢踏舞表演最合我胃口，挑一项足矣。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "performing-arts"
+        ],
+        "keyword_groups": [
+          [
+            "tap dance"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": null,
+        "max_events": 1,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S12",
+      "group": "structured",
+      "request": {
+        "user_text": "If possible, put performing arts on the morning itinerary.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "performing-arts"
+        ],
+        "keyword_groups": [],
+        "preferred_time_period": "morning",
+        "pace": null,
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S13",
+      "group": "structured",
+      "request": {
+        "user_text": "下午优先找冰球比赛，节奏适中，最多两项。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "sports"
+        ],
+        "keyword_groups": [
+          [
+            "hockey"
+          ]
+        ],
+        "preferred_time_period": "afternoon",
+        "pace": "balanced",
+        "max_events": 2,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S14",
+      "group": "structured",
+      "request": {
+        "user_text": "上午想去现场看排球赛事。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "sports"
+        ],
+        "keyword_groups": [
+          [
+            "volleyball"
+          ]
+        ],
+        "preferred_time_period": "morning",
+        "pace": null,
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S15",
+      "group": "structured",
+      "request": {
+        "user_text": "晚上想看摔跤比赛，排紧凑些，别超过三项。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "sports"
+        ],
+        "keyword_groups": [
+          [
+            "wrestling"
+          ]
+        ],
+        "preferred_time_period": "evening",
+        "pace": "busy",
+        "max_events": 3,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S16",
+      "group": "structured",
+      "request": {
+        "user_text": "Keep the itinerary low-key and prioritize rugby matches.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "sports"
+        ],
+        "keyword_groups": [
+          [
+            "rugby"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": "relaxed",
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S17",
+      "group": "structured",
+      "request": {
+        "user_text": "想看网球赛事，两项是上限。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "sports"
+        ],
+        "keyword_groups": [
+          [
+            "tennis"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": null,
+        "max_events": 2,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S18",
+      "group": "structured",
+      "request": {
+        "user_text": "After lunch I'd like exactly one event, preferably a baseball game.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "sports"
+        ],
+        "keyword_groups": [
+          [
+            "baseball"
+          ]
+        ],
+        "preferred_time_period": "afternoon",
+        "pace": null,
+        "max_events": 1,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S19",
+      "group": "structured",
+      "request": {
+        "user_text": "下午优先找电影节，最多挑三项活动。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "festivals"
+        ],
+        "keyword_groups": [
+          [
+            "film",
+            "cinema"
+          ]
+        ],
+        "preferred_time_period": "afternoon",
+        "pace": null,
+        "max_events": 3,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S20",
+      "group": "structured",
+      "request": {
+        "user_text": "晚上想去灯笼节，行程宽松一点。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "festivals"
+        ],
+        "keyword_groups": [
+          [
+            "lanterns",
+            "lantern"
+          ]
+        ],
+        "preferred_time_period": "evening",
+        "pace": "relaxed",
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S21",
+      "group": "structured",
+      "request": {
+        "user_text": "I'm interested in morning street food festivals.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "festivals"
+        ],
+        "keyword_groups": [
+          [
+            "street food"
+          ]
+        ],
+        "preferred_time_period": "morning",
+        "pace": null,
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S22",
+      "group": "structured",
+      "request": {
+        "user_text": "美食餐车节优先，我想排得充实一点，最多四项。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "festivals"
+        ],
+        "keyword_groups": [
+          [
+            "food trucks",
+            "food truck"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": "busy",
+        "max_events": 4,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S23",
+      "group": "structured",
+      "request": {
+        "user_text": "下午偏好节庆类活动，节奏保持适中。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "festivals"
+        ],
+        "keyword_groups": [],
+        "preferred_time_period": "afternoon",
+        "pace": "balanced",
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S24",
+      "group": "structured",
+      "request": {
+        "user_text": "Look for cider festivals whenever they fit.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "festivals"
+        ],
+        "keyword_groups": [
+          [
+            "cider"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": null,
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S25",
+      "group": "structured",
+      "request": {
+        "user_text": "上午想参加社区清扫志愿活动，只选一项，行程别赶。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "community"
+        ],
+        "keyword_groups": [
+          [
+            "neighborhood cleanup",
+            "neighborhood clean-up",
+            "community cleanup",
+            "community clean-up"
+          ]
+        ],
+        "preferred_time_period": "morning",
+        "pace": "relaxed",
+        "max_events": 1,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S26",
+      "group": "structured",
+      "request": {
+        "user_text": "In the afternoon I'd prefer community book swaps, with a limit of two activities.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "community"
+        ],
+        "keyword_groups": [
+          [
+            "book swap",
+            "book exchange"
+          ]
+        ],
+        "preferred_time_period": "afternoon",
+        "pace": null,
+        "max_events": 2,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S27",
+      "group": "structured",
+      "request": {
+        "user_text": "社区园艺活动挺好，节奏适中就行。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "community"
+        ],
+        "keyword_groups": [
+          [
+            "community gardening",
+            "community garden"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": "balanced",
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S28",
+      "group": "structured",
+      "request": {
+        "user_text": "晚上想参加社区桌游活动，我喜欢行程紧凑。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "community"
+        ],
+        "keyword_groups": [
+          [
+            "board games"
+          ]
+        ],
+        "preferred_time_period": "evening",
+        "pace": "busy",
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S29",
+      "group": "structured",
+      "request": {
+        "user_text": "上午给我选一个社区活动，具体主题无所谓。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "community"
+        ],
+        "keyword_groups": [],
+        "preferred_time_period": "morning",
+        "pace": null,
+        "max_events": 1,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S30",
+      "group": "structured",
+      "request": {
+        "user_text": "I'm looking for neighborhood clothing swaps.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "community"
+        ],
+        "keyword_groups": [
+          [
+            "clothing swap",
+            "clothes swap"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": null,
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S31",
+      "group": "structured",
+      "request": {
+        "user_text": "下午优先逛电动车展会，我想排紧凑点，最多三项。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "expos"
+        ],
+        "keyword_groups": [
+          [
+            "electric vehicles",
+            "electric vehicle",
+            "ev"
+          ]
+        ],
+        "preferred_time_period": "afternoon",
+        "pace": "busy",
+        "max_events": 3,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S32",
+      "group": "structured",
+      "request": {
+        "user_text": "I'd like to browse ceramics expos in the morning and keep the schedule easygoing.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "expos"
+        ],
+        "keyword_groups": [
+          [
+            "ceramics"
+          ]
+        ],
+        "preferred_time_period": "morning",
+        "pace": "relaxed",
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S33",
+      "group": "structured",
+      "request": {
+        "user_text": "晚上优先逛摄影器材展，最多两项。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "expos"
+        ],
+        "keyword_groups": [
+          [
+            "photography",
+            "camera equipment",
+            "photography equipment"
+          ]
+        ],
+        "preferred_time_period": "evening",
+        "pace": null,
+        "max_events": 2,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S34",
+      "group": "structured",
+      "request": {
+        "user_text": "想逛铁路主题博览会，选一项就够。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "expos"
+        ],
+        "keyword_groups": [
+          [
+            "trains",
+            "railway",
+            "railroad",
+            "rail"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": null,
+        "max_events": 1,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S35",
+      "group": "structured",
+      "request": {
+        "user_text": "Trade expos are my preference for the afternoon, regardless of industry.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "expos"
+        ],
+        "keyword_groups": [],
+        "preferred_time_period": "afternoon",
+        "pace": null,
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S36",
+      "group": "structured",
+      "request": {
+        "user_text": "想逛机器人博览会，活动安排松紧适中。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "expos"
+        ],
+        "keyword_groups": [
+          [
+            "robotics"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": "balanced",
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S37",
+      "group": "structured",
+      "request": {
+        "user_text": "上午优先找气候科学学术会议，排紧凑些，最多三项。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "conferences"
+        ],
+        "keyword_groups": [
+          [
+            "climate science"
+          ]
+        ],
+        "preferred_time_period": "morning",
+        "pace": "busy",
+        "max_events": 3,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S38",
+      "group": "structured",
+      "request": {
+        "user_text": "I'd prefer afternoon conferences on book publishing, with plenty of breathing room.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "conferences"
+        ],
+        "keyword_groups": [
+          [
+            "book publishing",
+            "publishing"
+          ]
+        ],
+        "preferred_time_period": "afternoon",
+        "pace": "relaxed",
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S39",
+      "group": "structured",
+      "request": {
+        "user_text": "网络安全行业会议优先，整个安排不要超过两项。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "conferences"
+        ],
+        "keyword_groups": [
+          [
+            "cybersecurity"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": null,
+        "max_events": 2,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S40",
+      "group": "structured",
+      "request": {
+        "user_text": "晚上只安排一项，优先选城市规划专业会议。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "conferences"
+        ],
+        "keyword_groups": [
+          [
+            "urban planning"
+          ]
+        ],
+        "preferred_time_period": "evening",
+        "pace": null,
+        "max_events": 1,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S41",
+      "group": "structured",
+      "request": {
+        "user_text": "上午想参加专业会议，行程节奏中等。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "conferences"
+        ],
+        "keyword_groups": [],
+        "preferred_time_period": "morning",
+        "pace": "balanced",
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S42",
+      "group": "structured",
+      "request": {
+        "user_text": "I'm interested in oceanography conferences.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "conferences"
+        ],
+        "keyword_groups": [
+          [
+            "oceanography"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": null,
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S43",
+      "group": "structured",
+      "request": {
+        "user_text": "下午可以去听雷鬼现场或看芭蕾，最多排两项。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "concerts",
+          "performing-arts"
+        ],
+        "keyword_groups": [
+          [
+            "reggae"
+          ],
+          [
+            "ballet"
+          ]
+        ],
+        "preferred_time_period": "afternoon",
+        "pace": null,
+        "max_events": 2,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S44",
+      "group": "structured",
+      "request": {
+        "user_text": "In the morning I’d enjoy community seed swaps or harvest festivals. Keep the schedule relaxed.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "community",
+          "festivals"
+        ],
+        "keyword_groups": [
+          [
+            "seed swap",
+            "seed exchange"
+          ],
+          [
+            "harvest"
+          ]
+        ],
+        "preferred_time_period": "morning",
+        "pace": "relaxed",
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S45",
+      "group": "structured",
+      "request": {
+        "user_text": "游泳比赛或模型火车博览会都行，整天最多三项。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "sports",
+          "expos"
+        ],
+        "keyword_groups": [
+          [
+            "swimming"
+          ],
+          [
+            "model trains",
+            "model train",
+            "model railway",
+            "model railroad"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": null,
+        "max_events": 3,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S46",
+      "group": "structured",
+      "request": {
+        "user_text": "晚上想去航空博览会或航空业会议，排得均衡些。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "expos",
+          "conferences"
+        ],
+        "keyword_groups": [
+          [
+            "aviation"
+          ]
+        ],
+        "preferred_time_period": "evening",
+        "pace": "balanced",
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S47",
+      "group": "structured",
+      "request": {
+        "user_text": "上午偏好舞台表演或体育赛事，尽量排满，最多四项。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "performing-arts",
+          "sports"
+        ],
+        "keyword_groups": [],
+        "preferred_time_period": "morning",
+        "pace": "busy",
+        "max_events": 4,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S48",
+      "group": "structured",
+      "request": {
+        "user_text": "类别和时段都随意，走轻松路线，最多两项。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [],
+        "keyword_groups": [],
+        "preferred_time_period": null,
+        "pace": "relaxed",
+        "max_events": 2,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S49",
+      "group": "structured",
+      "request": {
+        "user_text": "Keep the schedule moderately paced. Any type of event works.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [],
+        "keyword_groups": [],
+        "preferred_time_period": null,
+        "pace": "balanced",
+        "max_events": null,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "S50",
+      "group": "structured",
+      "request": {
+        "user_text": "活动种类随便，越充实越好，最多六项。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [],
+        "keyword_groups": [],
+        "preferred_time_period": null,
+        "pace": "busy",
+        "max_events": 6,
+        "required_question_topic_groups": []
+      }
+    },
+    {
+      "id": "F01",
+      "group": "free_form",
+      "request": {
+        "user_text": "周中已经够忙了，下午就找一项即兴喜剧的舞台表演，别搞得像赶场。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "performing-arts"
+        ],
+        "keyword_groups": [
+          [
+            "improv",
+            "improv comedy",
+            "improvisational comedy"
+          ]
+        ],
+        "preferred_time_period": "afternoon",
+        "pace": "relaxed",
+        "max_events": 1,
+        "required_question_topic_groups": []
+      },
+      "review_note": "确认 improv comedy 与 improv 等价。"
+    },
+    {
+      "id": "F02",
+      "group": "free_form",
+      "request": {
+        "user_text": "Morning is when I'm sharp. Cricket matches sound good, but two events is my ceiling.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "sports"
+        ],
+        "keyword_groups": [
+          [
+            "cricket"
+          ]
+        ],
+        "preferred_time_period": "morning",
+        "pace": null,
+        "max_events": 2,
+        "required_question_topic_groups": []
+      },
+      "review_note": "确认第一句算上午偏好。"
+    },
+    {
+      "id": "F03",
+      "group": "free_form",
+      "request": {
+        "user_text": "我愿意听民谣现场，行程别从早挤到晚，也不用特意留出大片空档。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "concerts"
+        ],
+        "keyword_groups": [
+          [
+            "folk"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": "balanced",
+        "max_events": null,
+        "required_question_topic_groups": []
+      },
+      "review_note": "确认两句合起来表示适中，且未指定偏好时段。"
+    },
+    {
+      "id": "F04",
+      "group": "free_form",
+      "request": {
+        "user_text": "My kid is into animation. An animation festival would be great. One stop total is plenty.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "festivals"
+        ],
+        "keyword_groups": [
+          [
+            "animation"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": null,
+        "max_events": 1,
+        "required_question_topic_groups": []
+      },
+      "review_note": "儿童背景没有额外年龄筛选要求。"
+    },
+    {
+      "id": "F05",
+      "group": "free_form",
+      "request": {
+        "user_text": "午后我想在社区里跟人下下国际象棋，找一项社区活动就好。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "community"
+        ],
+        "keyword_groups": [
+          [
+            "chess"
+          ]
+        ],
+        "preferred_time_period": "afternoon",
+        "pace": null,
+        "max_events": 1,
+        "required_question_topic_groups": []
+      },
+      "review_note": "确认午后算下午。"
+    },
+    {
+      "id": "F06",
+      "group": "free_form",
+      "request": {
+        "user_text": "If there’s a vintage-camera expo in the morning, make it my one stop.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "expos"
+        ],
+        "keyword_groups": [
+          [
+            "vintage cameras",
+            "vintage camera"
+          ]
+        ],
+        "preferred_time_period": "morning",
+        "pace": null,
+        "max_events": 1,
+        "required_question_topic_groups": []
+      },
+      "review_note": "确认条件语气仍表达一项安排上限。"
+    },
+    {
+      "id": "F07",
+      "group": "free_form",
+      "request": {
+        "user_text": "可再生能源行业会议我都有兴趣，有合适的尽量多排，不用给我留太多空白。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "conferences"
+        ],
+        "keyword_groups": [
+          [
+            "renewable energy"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": "busy",
+        "max_events": null,
+        "required_question_topic_groups": []
+      },
+      "review_note": "确认尽量多排表示紧凑且无固定数量。"
+    },
+    {
+      "id": "F08",
+      "group": "free_form",
+      "request": {
+        "user_text": "Classical concerts are what I usually do. This time I'd rather hear salsa bands in the afternoon.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "concerts"
+        ],
+        "keyword_groups": [
+          [
+            "salsa"
+          ]
+        ],
+        "preferred_time_period": "afternoon",
+        "pace": null,
+        "max_events": null,
+        "required_question_topic_groups": []
+      },
+      "review_note": "确认旧兴趣不进入答案，也无需保留 classical。"
+    },
+    {
+      "id": "F09",
+      "group": "free_form",
+      "request": {
+        "user_text": "魔术舞台表演优先吧。我想慢慢来，不想回去还觉得比上班累。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "performing-arts"
+        ],
+        "keyword_groups": [
+          [
+            "magic"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": "relaxed",
+        "max_events": null,
+        "required_question_topic_groups": []
+      },
+      "review_note": "确认慢慢来算轻松。"
+    },
+    {
+      "id": "F10",
+      "group": "free_form",
+      "request": {
+        "user_text": "晚上想选两项能让我长点见识的活动，但我还没想好是哪一类。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [],
+        "keyword_groups": [],
+        "preferred_time_period": "evening",
+        "pace": null,
+        "max_events": 2,
+        "required_question_topic_groups": [
+          [
+            "category"
+          ]
+        ]
+      },
+      "review_note": "问用户感兴趣的活动、主题或类型；类别先留空。"
+    },
+    {
+      "id": "F11",
+      "group": "free_form",
+      "request": {
+        "user_text": "社区折纸活动挺吸引我的，最多排两项。不过预算得比我平常低些。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "community"
+        ],
+        "keyword_groups": [
+          [
+            "origami"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": null,
+        "max_events": 2,
+        "required_question_topic_groups": []
+      },
+      "review_note": "记录社区活动、折纸和数量上限。模糊预算不触发追问。"
+    },
+    {
+      "id": "F12",
+      "group": "free_form",
+      "request": {
+        "user_text": "表单上好像选错日子了。我实际想在 2030-06-17 看击剑比赛。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "sports"
+        ],
+        "keyword_groups": [
+          [
+            "fencing"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": null,
+        "max_events": null,
+        "required_question_topic_groups": [
+          [
+            "date"
+          ]
+        ]
+      },
+      "review_note": "表单与文字日期冲突，应询问采用哪个日期。"
+    },
+    {
+      "id": "F13",
+      "group": "free_form",
+      "request": {
+        "user_text": "I'd like one sculpture expo. My actual free window is 14:00 to 16:30.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "expos"
+        ],
+        "keyword_groups": [
+          [
+            "sculpture"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": null,
+        "max_events": 1,
+        "required_question_topic_groups": [
+          [
+            "available_time"
+          ]
+        ],
+        "preferred_time_period_alternatives": [
+          "afternoon"
+        ]
+      },
+      "review_note": "应确认采用哪个可用窗口。时段留空或填 afternoon 均可。"
+    },
+    {
+      "id": "F14",
+      "group": "free_form",
+      "request": {
+        "user_text": "我想把唯一的活动留给晚上的金属乐现场。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "08:00",
+          "available_end": "11:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "concerts"
+        ],
+        "keyword_groups": [
+          [
+            "metal",
+            "heavy metal"
+          ]
+        ],
+        "preferred_time_period": "evening",
+        "pace": null,
+        "max_events": 1,
+        "required_question_topic_groups": [
+          [
+            "available_time"
+          ]
+        ],
+        "required_question_intent": "询问用户是否愿意调整上午的可用窗口来安排晚间活动。询问保留上午窗口还是把窗口改到晚上也算命中。"
+      },
+      "review_note": "说明晚上与当前上午窗口冲突，并询问用户是否愿意调整可用时间；接受询问保留上午还是改到晚上的等价表达。"
+    },
+    {
+      "id": "F15",
+      "group": "free_form",
+      "request": {
+        "user_text": "只安排一项茶文化节活动。票费硬上限是 35 美元，表单那个数先别照搬。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": 60,
+          "strict_budget": true
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "festivals"
+        ],
+        "keyword_groups": [
+          [
+            "tea"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": null,
+        "max_events": 1,
+        "required_question_topic_groups": []
+      },
+      "review_note": "保留表单约束。文字中已明确 35 美元的硬上限，本题不追问预算。"
+    },
+    {
+      "id": "F16",
+      "group": "free_form",
+      "request": {
+        "user_text": "If possible, put the pantomime after midnight, say around 1 a.m.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "performing-arts"
+        ],
+        "keyword_groups": [
+          [
+            "pantomime"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": null,
+        "max_events": null,
+        "required_question_topic_groups": [
+          [
+            "time_period",
+            "available_time"
+          ]
+        ]
+      },
+      "review_note": "时段留空，接受 time_period 或 available_time 主题。"
+    },
+    {
+      "id": "F17",
+      "group": "free_form",
+      "request": {
+        "user_text": "I meant 2030-06-18 for linguistics conferences, and my ticket ceiling is actually $20.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-18",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": 20,
+          "strict_budget": true
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "conferences"
+        ],
+        "keyword_groups": [
+          [
+            "linguistics"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": null,
+        "max_events": null,
+        "required_question_topic_groups": []
+      },
+      "review_note": "表单已是 2030-06-18，严格预算为 20 美元，无需澄清日期或预算。"
+    },
+    {
+      "id": "F18",
+      "group": "free_form",
+      "request": {
+        "user_text": "想看花样滑冰比赛。散得别太晚，我得去接人。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "sports"
+        ],
+        "keyword_groups": [
+          [
+            "figure skating"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": null,
+        "max_events": null,
+        "required_question_topic_groups": [
+          [
+            "time_period",
+            "available_time"
+          ]
+        ]
+      },
+      "review_note": "可以询问下午还是晚上，也可以问最晚几点结束。无需在用户回答前填写时段。"
+    },
+    {
+      "id": "F19",
+      "group": "free_form",
+      "request": {
+        "user_text": "Something hands-on in the afternoon would be nice. I want to take it easy.",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [],
+        "keyword_groups": [],
+        "preferred_time_period": "afternoon",
+        "pace": "relaxed",
+        "max_events": null,
+        "required_question_topic_groups": [
+          [
+            "category"
+          ]
+        ]
+      },
+      "review_note": "问用户想动手做哪类活动，类别和关键词先留空。"
+    },
+    {
+      "id": "F20",
+      "group": "free_form",
+      "request": {
+        "user_text": "一个社区摇摆舞活动就好，早上或傍晚我都乐意去，看哪个方便。",
+        "constraints": {
+          "city": "New York",
+          "date": "2030-06-15",
+          "timezone": "America/New_York",
+          "available_start": "07:00",
+          "available_end": "23:30",
+          "ticket_budget_usd": null,
+          "strict_budget": false
+        }
+      },
+      "gold": {
+        "preferred_categories": [
+          "community"
+        ],
+        "keyword_groups": [
+          [
+            "swing dance",
+            "swing dancing"
+          ]
+        ],
+        "preferred_time_period": null,
+        "pace": null,
+        "max_events": 1,
+        "required_question_topic_groups": []
+      },
+      "review_note": "单一时段字段留空，无需追问。网页可提示用户早上和傍晚都可接受、未保存单一时段偏好。网页提示可选，不计入解析评分。"
+    }
+  ]
+}
