@@ -11,6 +11,8 @@ Experiment design and how to run: `docs/06_EXPERIMENT_ZH.md`.
 - Regenerate from the private run directory: `python scripts/export_results.py evaluation/private/runs/<run_id> ...`
   (the command used is in `summary.md`/`run_manifest.json`); it re-derives `metrics.json` from the CSVs as a check.
 
+- `COMMIT_MAP.md` – original commit IDs used in the records → corresponding commits in `main` (identical code)
+
 Privacy:
 - `evaluation/private/` is git-ignored: real event snapshots, full run logs with model text and real event titles,
   the manual review sheet, and live demo records. Public files contain no event titles, venues, IDs, model text or keys.
