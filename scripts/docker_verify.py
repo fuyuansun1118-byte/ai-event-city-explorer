@@ -11,6 +11,13 @@ Step 2 - experiment mode, reproduce the formal group-A results inside Docker (no
     python scripts/run_experiment.py --snapshot evaluation/private/snapshots/<file> --base-url http://localhost:8000 --groups A --label docker_A
     python scripts/docker_verify.py --mode compare --docker-run latest --formal-run evaluation/private/runs/<formal run>
 
+Public deployment (e.g. Render), no Docker on this machine needed:
+    python scripts/docker_verify.py --mode live --base-url https://<your-service>.onrender.com --remote \
+        --origin https://<your-app>.lovable.app
+  Also checks /deploy/status (deployed commit, live data, rate limits) and the CORS answer for --origin.
+  If the server requires a token, put it in the environment as VERIFY_API_KEY (never on the command line).
+  Written to evaluation/deployment_verification.json.
+
 Results are merged into evaluation/docker_verification.json: status codes, timings, counts, docker/image
 versions. No keys, model text, event titles or IDs are written.
 """
@@ -23,6 +30,8 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+import os
 
 import httpx
 
@@ -57,17 +66,19 @@ def docker_info():
             'git_dirty': bool(sh('git', 'status', '--porcelain', '--untracked-files=no'))}
 
 
-def save(section, data):
-    doc = json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else {}
+def save(section, data, out=None):
+    out = out or OUT
+    doc = json.loads(out.read_text(encoding='utf-8')) if out.exists() else {}
     doc['note'] = ('Sanitized Docker verification: HTTP status, timings, counts and versions only. '
                    'No keys, model text, event titles or IDs.')
     doc[section] = data
-    OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    print(f'\nSaved section "{section}" to {OUT.relative_to(ROOT)}')
+    out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    print(f'\nSaved section "{section}" to {out.relative_to(ROOT)}')
 
 
-def live(base, ui, date):
-    c = httpx.Client(base_url=base, timeout=120, trust_env=False)
+def live(base, ui, date, remote=False, origin=None):
+    headers = {'X-API-Key': os.environ['VERIFY_API_KEY']} if os.getenv('VERIFY_API_KEY') else {}
+    c = httpx.Client(base_url=base, timeout=180, trust_env=remote, headers=headers)
     steps, ok = [], True
 
     def call(name, method, path, body=None, check=None):
@@ -87,6 +98,24 @@ def live(base, ui, date):
         return data if status == 200 else None
 
     call('health', 'GET', '/health', check=lambda d: d.get('status') == 'ok')
+    dep = None
+    if remote:
+        dep = call('deploy_status', 'GET', '/deploy/status',
+                   check=lambda d: d.get('llm_mode') == 'openai' and d.get('event_source') == 'live_predicthq'
+                   and d.get('rate_limit_enabled') is True)
+        if origin:
+            t0 = time.perf_counter()
+            try:
+                r = c.options('/llm/preferences', headers={'Origin': origin, 'Access-Control-Request-Method': 'POST',
+                                                           'Access-Control-Request-Headers': 'content-type'})
+                cors_ok = r.status_code == 200 and r.headers.get('access-control-allow-origin') == origin
+                status = r.status_code
+            except httpx.HTTPError as exc:
+                cors_ok, status = False, f'connection error: {type(exc).__name__}'
+            ok = ok and cors_ok
+            steps.append({'step': 'cors_preflight', 'endpoint': '/llm/preferences', 'origin': origin, 'http': status,
+                          'passed': cors_ok, 'latency_ms': round((time.perf_counter() - t0) * 1000)})
+            print(f"{'PASS' if cors_ok else 'FAIL'}  OPTIONS /llm/preferences (CORS for {origin})  HTTP {status}")
     cfg = call('config', 'GET', '/config/status',
                check=lambda d: d.get('predicthq_configured') and d.get('openai_configured') and d.get('llm_mode') == 'openai')
     ver = call('llm_version', 'GET', '/llm/version', check=lambda d: d.get('provider') == 'openai')
@@ -109,28 +138,43 @@ def live(base, ui, date):
     elif plan:
         steps.append({'step': 'llm_explanations', 'skipped': 'plan empty for this date; try another --date'})
         ok = False
+    if remote:
+        ui = None
     try:
+        if ui is None:
+            raise LookupError
         t0 = time.perf_counter()
         r = httpx.get(ui, timeout=30, trust_env=False)
         ui_ok = r.status_code == 200
         steps.append({'step': 'streamlit_ui', 'endpoint': ui, 'http': r.status_code, 'passed': ui_ok,
                       'latency_ms': round((time.perf_counter() - t0) * 1000)})
         print(f"{'PASS' if ui_ok else 'FAIL'}  GET {ui:<26} HTTP {r.status_code}")
+    except LookupError:
+        ui_ok = True  # remote API check: the Streamlit UI is not part of the deployment
     except httpx.HTTPError as exc:
         ui_ok = False
         steps.append({'step': 'streamlit_ui', 'endpoint': ui, 'http': f'connection error: {type(exc).__name__}',
                       'passed': False})
         print(f'FAIL  GET {ui}  connection error')
     ok = ok and ui_ok
-    save('live_mode', {
+    record = {
         'checked_at_utc': datetime.now(timezone.utc).isoformat(), 'base_url': base, 'event_date': date,
-        'docker': docker_info(), 'steps': steps,
+        'steps': steps,
         'counts': {'events_returned': (ev or {}).get('returned_count'),
                    'plan_status': (plan or {}).get('status'),
                    'plan_selected': len((plan or {}).get('validated_itinerary', {}).get('event_ids', []))},
         'model_returned': (pref or {}).get('llm', {}).get('model'),
         'prompt_versions': (ver or {}).get('prompt_versions'),
-        'passed': ok})
+        'postprocess_version': (ver or {}).get('postprocess_version'),
+        'passed': ok}
+    if remote:
+        keep = ('commit', 'event_source', 'llm_mode', 'cors_allow_origins', 'cors_allow_origin_regex',
+                'rate_limit_enabled', 'rate_limits_per_minute', 'llm_daily_request_limit', 'access_token_required')
+        record['deployment'] = {k: (dep or {}).get(k) for k in keep}
+        save('public_deployment', record, ROOT / 'evaluation' / 'deployment_verification.json')
+    else:
+        record['docker'] = docker_info()
+        save('live_mode', record)
     print(f'\nALL PASSED: {ok}')
     return 0 if ok else 1
 
@@ -179,12 +223,14 @@ def main():
     p.add_argument('--mode', choices=['live', 'compare'], required=True)
     p.add_argument('--base-url', default='http://localhost:8000')
     p.add_argument('--ui-url', default='http://localhost:8501')
+    p.add_argument('--remote', action='store_true', help='check a public deployment instead of local Docker')
+    p.add_argument('--origin', help='frontend origin whose CORS answer should be checked (with --remote)')
     p.add_argument('--date', default=(datetime.now(NY).date() + timedelta(days=2)).isoformat())
     p.add_argument('--docker-run')
     p.add_argument('--formal-run')
     a = p.parse_args()
     if a.mode == 'live':
-        return live(a.base_url, a.ui_url, a.date)
+        return live(a.base_url.rstrip('/'), a.ui_url, a.date, remote=a.remote, origin=a.origin)
     if not (a.docker_run and a.formal_run):
         raise SystemExit('--docker-run and --formal-run are required for --mode compare')
     if a.docker_run == 'latest':

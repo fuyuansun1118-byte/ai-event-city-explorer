@@ -45,3 +45,8 @@ def experiment_status():
         return {'event_source': 'live_predicthq', 'snapshots': []}
     return {'event_source': 'snapshot_replay', 'snapshots': _snapshot_service.describe()}
 
+
+# Public deployment: CORS, rate limits, daily model-call cap, optional access token (all off unless configured).
+from app.deploy import install_deployment  # noqa: E402
+
+install_deployment(app, event_source=lambda: 'snapshot_replay' if _snapshot_paths else 'live_predicthq')
