@@ -14,7 +14,7 @@ Repository: https://github.com/fuyuansun1118-byte/ai-event-city-explorer
 - Five-minute per-process cache (up to 128 query pages), isolated when the token changes.
 - Streamlit search page displaying real backend results and a JSON download.
 - `/health`, safe `/config/status`, hidden credential entry and optional provider probes.
-- Docker/Compose definitions. Container execution is not yet verified for this milestone.
+- Docker/Compose definitions, verified on 2026-12-09 (Docker 29.8.1, Compose 5.5.1): API and UI containers start, all endpoints return HTTP 200, and the baseline reproduces the formal experiment inside Docker. Record: `evaluation/docker_verification.json`; re-check with `python scripts/docker_verify.py --mode live`.
 
 Missing prices remain null. Missing original listing URLs remain null. Predicted event spending is never converted to a ticket price. Provider-reported times are not independently verified; midnight starts are flagged as potentially unknown. Nearby events may be outside NYC city limits because this is a radius query. Searches match the local START date, rather than all days an event is ongoing.
 
