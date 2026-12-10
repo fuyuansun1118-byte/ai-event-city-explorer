@@ -345,4 +345,4 @@ counts some claims that are true in reality as unsupported. The formal v1 explan
 
 **Files.** `evaluation/results/20261209_211253_v2/explanation_review.csv`: one row per claim with case, sentence,
 verdict, issue type, first-pass verdict, sample flag and review outcome. Explanation text, event titles, IDs and venues
-are removed; the full sheet and evidence packets are kept privately in `evaluation/private/review/`.
+are removed; the full sheet and evidence packets are kept privately in `evaluation/private/review/`.`explanation_review_summary.json` in the same folder holds the totals; its issue-type keys map in table order to the five types above (`content_not_in_source`, `default_presented_as_user_preference`, `overstates_user_request_or_plan_fit`, `buffer_presented_as_verified_travel`, `contradicts_itinerary_or_title`).
