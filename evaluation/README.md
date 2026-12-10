@@ -11,7 +11,6 @@ Experiment design and how to run: `docs/06_EXPERIMENT_ZH.md`.
 - Regenerate from the private run directory: `python scripts/export_results.py evaluation/private/runs/<run_id> ...`
   (the command used is in `summary.md`/`run_manifest.json`); it re-derives `metrics.json` from the CSVs as a check.
 
-- `results/20261209_211253_v2/explanation_review.csv` – explanation faithfulness review of the v2 run, one row per factual claim (259), sanitized; method and results in `summary.md` §8
 - `results/blind_v1-…_vs_v2-…/` – blind test (70 frozen cases, `experiments/blind_preferences/`): per-case scores for v1 and v2, metrics, F14 human review; run with `scripts/blind_eval.py`
 - `scripts/replay_guards.py` – post-hoc estimate of the backend guards (`e2db807`) on the recorded blind responses; see `summary.md` §7 (not a blind result)
 - `COMMIT_MAP.md` – original commit IDs used in the records → corresponding commits in `main` (identical code)
@@ -22,3 +21,4 @@ Privacy:
 - Snapshot manifests (query, time, counts, sha256; no event content) are in `experiments/snapshot_manifests/`.
 - Runs with `_DRYRUN` in the name used fixture LLM output and are never reported.
 - Synthetic fixture cases and live snapshot cases are reported separately.
+- `results/20261209_211253_v2/explanation_review.csv` + `explanation_review_summary.json` – per-claim faithfulness verdicts for the v2 explanations (codes only; AI review of every claim, random sample of 50 re-checked by a team member); built by `scripts/export_explanation_review.py` from a private sheet; see `summary.md` §8
