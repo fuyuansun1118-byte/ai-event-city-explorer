@@ -1,0 +1,256 @@
+{
+ "definitions": {
+  "parse_field_accuracy": "correct scored fields / scored fields (group B parse steps); fields: categories (set equality; unstated => planner default applied), keywords (case-insensitive set), time period, pace (unstated => default applied), max_events, asked_clarification, clarification_topic. Fields marked \"*\" in gold are not scored.",
+  "case_parse_exact": "a parse step counts as exact when every scored field is correct",
+  "time_constraints_ok": "independent re-check: every planned interval inside available hours, no overlap, transfer buffer respected (incl. +30 min for relaxed pace)",
+  "budget_status": "verified / unknown / no_feasible; unknown is never counted as satisfied"
+ },
+ "by_data_source_and_group": {
+  "live_snapshot/A": {
+   "method_runs": 13,
+   "plan_requests_ok": 13,
+   "plan_status": {
+    "ok": 11,
+    "empty": 2
+   },
+   "time_constraints_ok": 13,
+   "ids_from_input_ok": 13,
+   "budget_status": {
+    "unknown": 11,
+    "no_feasible": 2
+   },
+   "expected_checks": [
+    6,
+    6
+   ],
+   "runs_all_expected_checks_passed": 13,
+   "revise_checks": [
+    3,
+    3
+   ],
+   "violation_types": {}
+  },
+  "live_snapshot/B": {
+   "method_runs": 13,
+   "plan_requests_ok": 13,
+   "plan_status": {
+    "ok": 11,
+    "empty": 2
+   },
+   "time_constraints_ok": 13,
+   "ids_from_input_ok": 13,
+   "budget_status": {
+    "unknown": 11,
+    "no_feasible": 2
+   },
+   "expected_checks": [
+    5,
+    6
+   ],
+   "runs_all_expected_checks_passed": 12,
+   "revise_checks": [
+    3,
+    3
+   ],
+   "violation_types": {},
+   "constraints_unchanged": 13,
+   "requires_confirmation_true": 13,
+   "same_itinerary_as_A": 8,
+   "explanations_called": 11,
+   "explanation_ids_ok": 11,
+   "explanation_statements": 91,
+   "statements_flagged_by_auto_check": 0,
+   "unsupported_price_or_free_claims": 0,
+   "price_unknown_warnings_ok": 11
+  },
+  "synthetic_fixture/A": {
+   "method_runs": 7,
+   "plan_requests_ok": 7,
+   "plan_status": {
+    "ok": 6,
+    "empty": 1
+   },
+   "time_constraints_ok": 7,
+   "ids_from_input_ok": 7,
+   "budget_status": {
+    "unknown": 6,
+    "no_feasible": 1
+   },
+   "expected_checks": [
+    20,
+    20
+   ],
+   "runs_all_expected_checks_passed": 7,
+   "revise_checks": [
+    3,
+    3
+   ],
+   "violation_types": {}
+  },
+  "synthetic_fixture/B": {
+   "method_runs": 7,
+   "plan_requests_ok": 7,
+   "plan_status": {
+    "ok": 6,
+    "empty": 1
+   },
+   "time_constraints_ok": 7,
+   "ids_from_input_ok": 7,
+   "budget_status": {
+    "unknown": 6,
+    "no_feasible": 1
+   },
+   "expected_checks": [
+    21,
+    21
+   ],
+   "runs_all_expected_checks_passed": 7,
+   "revise_checks": [
+    3,
+    3
+   ],
+   "violation_types": {},
+   "constraints_unchanged": 7,
+   "requires_confirmation_true": 7,
+   "same_itinerary_as_A": 7,
+   "explanations_called": 6,
+   "explanation_ids_ok": 6,
+   "explanation_statements": 33,
+   "statements_flagged_by_auto_check": 0,
+   "unsupported_price_or_free_claims": 0,
+   "price_unknown_warnings_ok": 6
+  }
+ },
+ "parse": {
+  "fields_correct": 103,
+  "fields_scored": 126,
+  "field_accuracy_pct": 81.7,
+  "parse_steps": 21,
+  "parse_steps_exact": 2,
+  "by_field": {
+   "asked_clarification": {
+    "correct": 21,
+    "scored": 21,
+    "pct": 100.0
+   },
+   "clarification_topic": {
+    "correct": 1,
+    "scored": 1,
+    "pct": 100.0
+   },
+   "keywords": {
+    "correct": 2,
+    "scored": 21,
+    "pct": 9.5
+   },
+   "max_events": {
+    "correct": 20,
+    "scored": 21,
+    "pct": 95.2
+   },
+   "pace": {
+    "correct": 20,
+    "scored": 21,
+    "pct": 95.2
+   },
+   "preferred_categories": {
+    "correct": 20,
+    "scored": 20,
+    "pct": 100.0
+   },
+   "preferred_time_period": {
+    "correct": 19,
+    "scored": 21,
+    "pct": 90.5
+   }
+  },
+  "wrong": [
+   "M1:keywords",
+   "M2:keywords",
+   "M3:keywords",
+   "M4:keywords",
+   "N2:keywords",
+   "N3:keywords",
+   "N4:keywords",
+   "N4:pace",
+   "N4:preferred_time_period",
+   "P1:keywords",
+   "P2:keywords",
+   "P2:max_events",
+   "P3:keywords",
+   "P4:keywords",
+   "R1:keywords",
+   "R2:keywords",
+   "R3:keywords",
+   "R3:keywords",
+   "R4:keywords",
+   "T2:keywords",
+   "T3:keywords",
+   "T4:keywords",
+   "T4:preferred_time_period"
+  ]
+ },
+ "llm_calls": {
+  "endpoint_calls": 42,
+  "ok": 42,
+  "failed": {},
+  "model_attempts": 43,
+  "retries": 1,
+  "models": [
+   "gpt-4.1-mini-2025-04-14"
+  ],
+  "latency_ms": {
+   "/llm/explanations": {
+    "n": 21,
+    "median": 4440.4,
+    "mean": 4946.1,
+    "min": 1637.4,
+    "max": 10323.0
+   },
+   "/llm/preferences": {
+    "n": 21,
+    "median": 1299.6,
+    "mean": 1425.9,
+    "min": 1087.5,
+    "max": 2103.0
+   }
+  },
+  "input_tokens": 32193,
+  "output_tokens": 6228,
+  "total_tokens": 38421,
+  "provider_attempt_log": {
+   "attempts_logged": 43,
+   "ok": 42,
+   "rejected_invalid_output": 1,
+   "http_errors": {},
+   "note": "One line per model attempt (retries included) from logs/llm_usage.jsonl within the run window."
+  }
+ },
+ "estimated_cost_usd": {
+  "value": 0.02284,
+  "method": "input_tokens x input price + output_tokens x output price (per 1M tokens), standard tier, no caching discount; tokens as reported by the API in each response (all attempts).",
+  "input_price_per_1m": 0.4,
+  "output_price_per_1m": 1.6,
+  "note": "Estimate only; not the billed amount.",
+  "price_source": "https://developers.openai.com/api/docs/models/gpt-4.1-mini",
+  "price_checked": "2026-12-09"
+ },
+ "total_latency_ms_per_method_run": {
+  "live_snapshot/A": {
+   "median": 16.2,
+   "mean": 16.9
+  },
+  "live_snapshot/B": {
+   "median": 7481.0,
+   "mean": 7833.0
+  },
+  "synthetic_fixture/A": {
+   "median": 5.2,
+   "mean": 5.9
+  },
+  "synthetic_fixture/B": {
+   "median": 4451.9,
+   "mean": 4615.0
+  }
+ }
+}

@@ -1,8 +1,18 @@
 # Evaluation
 
-Experiment design, scenarios and how to run: `docs/06_EXPERIMENT_ZH.md`.
+Experiment design and how to run: `docs/06_EXPERIMENT_ZH.md`.
 
-- `evaluation/private/` is git-ignored: real event snapshots (`snapshots/`), run outputs (`runs/`) and live demo records.
-- Snapshot manifests (query, time, counts, sha256; no event content) are committed in `experiments/snapshot_manifests/`.
-- Runs with `_DRYRUN` in the name used fixture LLM output and must never be reported as results.
-- Synthetic fixture scenarios and live snapshot scenarios are reported separately.
+**Formal results (run `20261209_201342_formal`, 20 cases x A/B = 40 method runs):**
+- `summary.md` – methods, results, failure analysis, limitations (English); `RESULTS_ZH.md` – short Chinese explanation
+- `run_manifest.json` – code commit, model, prompt versions, parameters, environment, snapshot identity
+- `results/20261209_201342_formal/` – sanitized per-case `cases.csv`, `llm_calls.csv`, `parse_scores.csv` and `metrics.json`
+- `figures/` – parse accuracy by field, latency by step, tokens per scenario
+- Regenerate from the private run directory: `python scripts/export_results.py evaluation/private/runs/<run_id> ...`
+  (the command used is in `summary.md`/`run_manifest.json`); it re-derives `metrics.json` from the CSVs as a check.
+
+Privacy:
+- `evaluation/private/` is git-ignored: real event snapshots, full run logs with model text and real event titles,
+  the manual review sheet, and live demo records. Public files contain no event titles, venues, IDs, model text or keys.
+- Snapshot manifests (query, time, counts, sha256; no event content) are in `experiments/snapshot_manifests/`.
+- Runs with `_DRYRUN` in the name used fixture LLM output and are never reported.
+- Synthetic fixture cases and live snapshot cases are reported separately.

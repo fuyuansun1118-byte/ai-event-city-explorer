@@ -1,0 +1,141 @@
+# Experiment summary: rule baseline (A) vs. full LLM-assisted system (B)
+
+Formal run `20261209_201342_formal`, executed 2026-12-09 20:13–20:16 ET. All numbers below are computed by
+`scripts/export_results.py` from the per-case files in `evaluation/results/20261209_201342_formal/`
+(`cases.csv`, `llm_calls.csv`, `parse_scores.csv`); the script re-derives `metrics.json` from those CSVs and
+the check passed. Version details: `evaluation/run_manifest.json`. Command used:
+
+```sh
+python scripts/export_results.py evaluation/private/runs/20261209_201342_formal --input-price 0.40 --output-price 1.60 \
+  --price-source https://developers.openai.com/api/docs/models/gpt-4.1-mini --price-checked 2026-12-09 \
+  --run-os "macOS (Apple silicon MacBook Air), Python venv" --run-packages '<versions from the run machine>'
+```
+
+## 1. What was run
+
+| Item | Value |
+|---|---|
+| Cases | 20 scenarios (`experiments/scenarios.json` v2026-12-09.1), 4 per type: ordinary planning, preference understanding, time constraints, missing information & budget, revision & empty result |
+| Methods | A and B on every case → **40 method runs**, 1 repetition each; all 40 completed |
+| Event data | 13 cases on one **live PredictHQ snapshot** for 2026-12-12 (726 events, all 7 categories, 30 km around NYC, captured 2026-12-10 01:12 UTC, sha256 `d3c92118…`); 7 cases on **synthetic fixtures** (fictional events, one date per case). Reported separately. |
+| Model | OpenAI Responses API, configured `gpt-4.1-mini`, returned `gpt-4.1-mini-2025-04-14`; strict JSON-schema output, `max_output_tokens` 1500, temperature = provider default, `store=false`, up to 2 attempts per call |
+| Prompt versions | preferences `a12e0c38c94b96a9`, explanations `5481fe0c7886375f` (hash of instructions + schema) |
+| Code | branch `feature/experiments`, commit `fc655c2`, no uncommitted tracked changes. This commit contains the price-claim and availability-window validation fixes (`7cf7322`). |
+| Execution | In-process FastAPI `TestClient` on a MacBook (Python 3.13.9). **Not run in Docker**; the Docker set-up (`compose.experiment.yaml`) has not been verified. |
+| LLM mode | Real OpenAI calls; `LLM_MODE=fixture` was not set (manifest `dry_run_fixture_llm: false`, every call `source: openai`). |
+
+**Not counted:** 5 earlier verification runs (no snapshot, not A/B), one framework dry run with fixture LLM output,
+and a first snapshot capture that was truncated at 500 of 726 events (discarded before any experiment used it).
+
+### Method definitions
+
+Both methods receive the same form constraints (date, available hours, budget, strict-budget flag), the same
+planner options and the same replayed snapshot. They differ only in how soft preferences are obtained and whether
+an explanation is produced.
+
+- **A – rule baseline:** hand-written structured preferences (equal to the gold answer) → `POST /plan`
+  (deterministic Python planner: category/time filtering, conflicts, transfer buffer, pace/event cap, exclusions). No LLM.
+- **B – full system:** the user's free text → `POST /llm/preferences` (LLM) → scripted confirmation (accept the
+  parsed preferences; answer only clarification questions the model actually asked, with pre-written answers) →
+  the same `POST /plan` → `POST /llm/explanations` (LLM explains the validated itinerary; backend re-checks IDs,
+  times, price/free/budget claims and adds data-derived warnings).
+
+Revision cases (R1–R3, M4) add a second planning step (exclude an event, change hours, change interest, allow
+estimated durations); in B the revised plan is explained again, and R3 re-parses new text.
+
+## 2. Results
+
+### Constraint satisfaction (independent re-check of every itinerary)
+
+| | live A | live B | synthetic A | synthetic B |
+|---|---|---|---|---|
+| Method runs | 13 | 13 | 7 | 7 |
+| Non-empty / empty itineraries | 11 / 2 | 11 / 2 | 6 / 1 | 6 / 1 |
+| Inside available hours, no overlap, buffer respected | 13/13 | 13/13 | 7/7 | 7/7 |
+| All event IDs from the input snapshot | 13/13 | 13/13 | 7/7 | 7/7 |
+| Pre-written expected-behaviour checks passed | 6/6 | 5/6 | 20/20 | 21/21 |
+| Revision checks passed (excluded event absent, new window, new interest, estimates labelled) | 3/3 | 3/3 | 3/3 | 3/3 |
+| Budget status verified / unknown / no feasible plan | 0 / 11 / 2 | 0 / 11 / 2 | 0 / 6 / 1 | 0 / 6 / 1 |
+
+The independent verifier found no violation in any of the 40 runs. Budget compliance was never verified because the
+provider integration supplies no verified prices; "unknown" is not counted as satisfying the budget. The strict-budget
+case (M2) correctly produced no plan in both groups. The one failed expectation is P2-B (see §3).
+
+B produced the same itinerary as A in **15 of 20** cases (live 8/13, synthetic 7/7). Identical schedules are expected
+where the parse matches the structured input; the LLM's role is preference understanding and explanation, not
+better scheduling.
+
+### Preference parsing (group B; 21 parse steps incl. the R3 re-parse)
+
+Scored field by field against hand-written gold answers. Categories: set equality (an unstated category must leave
+the planner default). Keywords: case-insensitive set equality. Pace and categories marked "not stated" must be left
+to defaults. P4's categories were declared ambiguous in advance and not scored.
+
+| Field | Correct |
+|---|---|
+| preferred_categories | 20/20 |
+| asked a clarification question when expected (and only then) | 21/21 |
+| clarification topic (P4) | 1/1 |
+| pace | 20/21 |
+| max_events | 20/21 |
+| preferred_time_period | 19/21 |
+| keywords | **2/21** |
+| **All scored fields** | **103/126 (81.7%)**; fully correct parses: 2/21 |
+
+Every parse left the user's date, hours and budget unchanged (20/20 cases) and returned `requires_confirmation: true`.
+
+### Explanations (group B; 17 runs with a plan, 21 explanation calls, 124 statements)
+
+| Check | Result |
+|---|---|
+| Explanations cite only the selected events, each exactly once | 17/17 runs |
+| Statements flagged by the automatic check (links, unverified prices, free/within-budget claims, unsupported clock times) | 0/124 |
+| "Ticket price unknown" warning present for every selected event with an unverified price | 17/17 runs |
+| Explanation requested for empty plans | 0 (N4, M2, R4 correctly skipped) |
+| Model outputs rejected by backend validation and retried | 1 (M1 explanation; retry succeeded; the rejection reason is not logged) |
+
+The automatic check runs on the final outputs, which already passed the backend validator, so 0 flags is partly by
+construction. **Human review of the 124 statements against the source data has not been done yet** (sheet:
+private `manual_review.csv`).
+
+### Reliability, latency, tokens
+
+| | Value |
+|---|---|
+| LLM endpoint calls | 42, all HTTP 200; 43 model attempts (1 validation retry); 0 provider errors |
+| `/llm/preferences` latency | median 1.30 s (range 1.09–2.10 s, n=21) |
+| `/llm/explanations` latency | median 4.44 s (range 1.64–10.32 s, n=21) |
+| Total per method run | live: A median 0.016 s, B median 7.48 s; synthetic: A 0.005 s, B 4.45 s |
+| Tokens (all attempts) | 32,193 input + 6,228 output = 38,421 |
+| Estimated cost | **$0.023** = input × $0.40/1M + output × $1.60/1M (standard gpt-4.1-mini prices from developers.openai.com/api/docs/models/gpt-4.1-mini, checked 2026-12-09). Estimate, not the billed amount. |
+
+A's latency excludes any provider call because both groups replay the saved snapshot; B's extra time is almost
+entirely the two LLM calls.
+
+## 3. Failure analysis
+
+1. **Keywords (19/21 wrong) – the main defect.** The prompt asks for short English search words the user actually
+   mentioned. The model instead returned Chinese words for Chinese input ("爵士" instead of "jazz", "篮球"), category
+   names ("音乐会", "concert"), and non-keywords ("晚上", "relaxed", "票价50美元以内"). Because the planner matches
+   keywords against English event text, Chinese keywords never match. Effect on itineraries: in P1 (jazz) A matched
+   "jazz" on 2 of 3 selected events and B on none; in P2 (basketball) A selected a basketball game and B did not.
+   In N3 and P3 B's extra English words ("concert", "music", "theatre") matched and changed the ranking.
+2. **max_events (P2):** "看一场篮球比赛" was not parsed as one event, so B scheduled 3 events where the
+   expectation was at most 1 – the only failed expected-behaviour check.
+3. **Over-inference:** N4 inferred "evening" and "relaxed" and T4 inferred "afternoon" where the text did not state them.
+4. **Clarification:** P4 ("别太贵") correctly triggered a budget question; the model did not ask about the vague
+   category, so the pre-written category answer was not applied and B's categories differed from A's.
+
+No fix was applied after seeing these results; a prompt or post-processing change would be a new version and must be
+evaluated in a separate, labelled run.
+
+## 4. Limitations
+
+- 20 cases, one repetition, one snapshot date: descriptive results only; no significance testing or generalisation.
+- Gold answers and expected behaviours were written by the team before the run; no second annotator.
+- Keyword scoring is strict exact-set matching.
+- Explanation faithfulness is checked automatically (regex for links, prices, free/budget claims, clock times);
+  claims about performers, venues or genres are not verified until the human review is done.
+- No verified ticket prices exist in the data, so budget satisfaction could not be evaluated.
+- Run in-process on one laptop, not in Docker.
+- No user study: these results say nothing about user satisfaction or task speed.

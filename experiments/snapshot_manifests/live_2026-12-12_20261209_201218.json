@@ -1,0 +1,116 @@
+{
+ "data_mode": "live_snapshot",
+ "provider": "PredictHQ",
+ "date": "2026-12-12",
+ "timezone": "America/New_York",
+ "radius_km": 30,
+ "categories": [
+  "concerts",
+  "performing-arts",
+  "sports",
+  "festivals",
+  "community",
+  "expos",
+  "conferences"
+ ],
+ "query": "active events starting on this local date, within radius of NYC center (40.7128,-74.0060)",
+ "fetched_at": "2026-12-10T01:12:18.369936+00:00",
+ "pages": [
+  {
+   "page": 0,
+   "returned_count": 50,
+   "skipped_count": 0,
+   "upstream_total": 726
+  },
+  {
+   "page": 1,
+   "returned_count": 50,
+   "skipped_count": 0,
+   "upstream_total": 726
+  },
+  {
+   "page": 2,
+   "returned_count": 50,
+   "skipped_count": 0,
+   "upstream_total": 726
+  },
+  {
+   "page": 3,
+   "returned_count": 50,
+   "skipped_count": 0,
+   "upstream_total": 726
+  },
+  {
+   "page": 4,
+   "returned_count": 50,
+   "skipped_count": 0,
+   "upstream_total": 726
+  },
+  {
+   "page": 5,
+   "returned_count": 50,
+   "skipped_count": 0,
+   "upstream_total": 726
+  },
+  {
+   "page": 6,
+   "returned_count": 50,
+   "skipped_count": 0,
+   "upstream_total": 726
+  },
+  {
+   "page": 7,
+   "returned_count": 50,
+   "skipped_count": 0,
+   "upstream_total": 726
+  },
+  {
+   "page": 8,
+   "returned_count": 50,
+   "skipped_count": 0,
+   "upstream_total": 726
+  },
+  {
+   "page": 9,
+   "returned_count": 50,
+   "skipped_count": 0,
+   "upstream_total": 726
+  },
+  {
+   "page": 10,
+   "returned_count": 50,
+   "skipped_count": 0,
+   "upstream_total": 726
+  },
+  {
+   "page": 11,
+   "returned_count": 50,
+   "skipped_count": 0,
+   "upstream_total": 726
+  },
+  {
+   "page": 12,
+   "returned_count": 50,
+   "skipped_count": 0,
+   "upstream_total": 726
+  },
+  {
+   "page": 13,
+   "returned_count": 50,
+   "skipped_count": 0,
+   "upstream_total": 726
+  },
+  {
+   "page": 14,
+   "returned_count": 26,
+   "skipped_count": 0,
+   "upstream_total": 726
+  }
+ ],
+ "search_truncated": false,
+ "event_count": 726,
+ "git_commit": "fc655c2ab08270c2b499e04774ebb9e4e217a915",
+ "note": "Prices and booking availability are not verified by the provider integration.",
+ "sha256": "d3c92118beab65ded665079593e91dcb8ca15e7eb8d265f3c4d03eaec272002c",
+ "private_path": "evaluation/private/snapshots/live_2026-12-12_20261209_201218.json"
+}

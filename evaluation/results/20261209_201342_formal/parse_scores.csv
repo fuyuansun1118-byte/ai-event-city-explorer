@@ -1,0 +1,127 @@
+scenario_id,data_source,repeat,step,field,correct,got,gold
+N1,live_snapshot,1,parse,preferred_categories,True,"[""concerts"", ""performing-arts"", ""sports"", ""festivals"", ""community""]","""default"""
+N1,live_snapshot,1,parse,keywords,True,[],[]
+N1,live_snapshot,1,parse,preferred_time_period,True,null,null
+N1,live_snapshot,1,parse,pace,True,null,null
+N1,live_snapshot,1,parse,max_events,True,null,null
+N1,live_snapshot,1,parse,asked_clarification,True,0,false
+N2,live_snapshot,1,parse,preferred_categories,True,"[""performing-arts""]","[""performing-arts""]"
+N2,live_snapshot,1,parse,keywords,False,"[""话剧"", ""音乐剧""]",[]
+N2,live_snapshot,1,parse,preferred_time_period,True,"""afternoon""","""afternoon"""
+N2,live_snapshot,1,parse,pace,True,null,null
+N2,live_snapshot,1,parse,max_events,True,null,null
+N2,live_snapshot,1,parse,asked_clarification,True,0,false
+N3,live_snapshot,1,parse,preferred_categories,True,"[""concerts""]","[""concerts""]"
+N3,live_snapshot,1,parse,keywords,False,"[""concert"", ""evening""]",[]
+N3,live_snapshot,1,parse,preferred_time_period,True,"""evening""","""evening"""
+N3,live_snapshot,1,parse,pace,True,null,null
+N3,live_snapshot,1,parse,max_events,True,null,null
+N3,live_snapshot,1,parse,asked_clarification,True,0,false
+N4,live_snapshot,1,parse,preferred_categories,True,"[""sports""]","[""sports""]"
+N4,live_snapshot,1,parse,keywords,False,"[""体育比赛""]",[]
+N4,live_snapshot,1,parse,preferred_time_period,False,"""evening""",null
+N4,live_snapshot,1,parse,pace,False,"""relaxed""",null
+N4,live_snapshot,1,parse,max_events,True,1,1
+N4,live_snapshot,1,parse,asked_clarification,True,0,false
+P1,live_snapshot,1,parse,preferred_categories,True,"[""concerts""]","[""concerts""]"
+P1,live_snapshot,1,parse,keywords,False,"[""爵士""]","[""jazz""]"
+P1,live_snapshot,1,parse,preferred_time_period,True,"""evening""","""evening"""
+P1,live_snapshot,1,parse,pace,True,null,null
+P1,live_snapshot,1,parse,max_events,True,null,null
+P1,live_snapshot,1,parse,asked_clarification,True,0,false
+P2,live_snapshot,1,parse,preferred_categories,True,"[""sports""]","[""sports""]"
+P2,live_snapshot,1,parse,keywords,False,"[""篮球"", ""比赛""]","[""basketball""]"
+P2,live_snapshot,1,parse,preferred_time_period,True,null,null
+P2,live_snapshot,1,parse,pace,True,null,null
+P2,live_snapshot,1,parse,max_events,False,null,1
+P2,live_snapshot,1,parse,asked_clarification,True,0,false
+P3,live_snapshot,1,parse,preferred_categories,True,"[""concerts"", ""performing-arts""]","[""concerts"", ""performing-arts""]"
+P3,live_snapshot,1,parse,keywords,False,"[""music"", ""theatre"", ""relaxed""]",[]
+P3,live_snapshot,1,parse,preferred_time_period,True,null,null
+P3,live_snapshot,1,parse,pace,True,"""relaxed""","""relaxed"""
+P3,live_snapshot,1,parse,max_events,True,null,null
+P3,live_snapshot,1,parse,asked_clarification,True,0,false
+P4,live_snapshot,1,parse,keywords,False,"[""文化"", ""体验""]",[]
+P4,live_snapshot,1,parse,preferred_time_period,True,null,null
+P4,live_snapshot,1,parse,pace,True,null,null
+P4,live_snapshot,1,parse,max_events,True,null,null
+P4,live_snapshot,1,parse,asked_clarification,True,1,true
+P4,live_snapshot,1,parse,clarification_topic,True,"[""budget""]","[""budget"", ""category""]"
+T1,synthetic_fixture,1,parse,preferred_categories,True,"[""concerts""]","[""concerts""]"
+T1,synthetic_fixture,1,parse,keywords,True,"[""jazz""]","[""jazz""]"
+T1,synthetic_fixture,1,parse,preferred_time_period,True,"""evening""","""evening"""
+T1,synthetic_fixture,1,parse,pace,True,null,null
+T1,synthetic_fixture,1,parse,max_events,True,null,null
+T1,synthetic_fixture,1,parse,asked_clarification,True,0,false
+T2,synthetic_fixture,1,parse,preferred_categories,True,"[""concerts""]","[""concerts""]"
+T2,synthetic_fixture,1,parse,keywords,False,"[""音乐会""]",[]
+T2,synthetic_fixture,1,parse,preferred_time_period,True,"""evening""","""evening"""
+T2,synthetic_fixture,1,parse,pace,True,null,null
+T2,synthetic_fixture,1,parse,max_events,True,null,null
+T2,synthetic_fixture,1,parse,asked_clarification,True,0,false
+T3,synthetic_fixture,1,parse,preferred_categories,True,"[""concerts""]","[""concerts""]"
+T3,synthetic_fixture,1,parse,keywords,False,"[""音乐会""]",[]
+T3,synthetic_fixture,1,parse,preferred_time_period,True,"""evening""","""evening"""
+T3,synthetic_fixture,1,parse,pace,True,null,null
+T3,synthetic_fixture,1,parse,max_events,True,null,null
+T3,synthetic_fixture,1,parse,asked_clarification,True,0,false
+T4,synthetic_fixture,1,parse,preferred_categories,True,"[""concerts""]","[""concerts""]"
+T4,synthetic_fixture,1,parse,keywords,False,"[""音乐会""]",[]
+T4,synthetic_fixture,1,parse,preferred_time_period,False,"""afternoon""",null
+T4,synthetic_fixture,1,parse,pace,True,null,null
+T4,synthetic_fixture,1,parse,max_events,True,2,2
+T4,synthetic_fixture,1,parse,asked_clarification,True,0,false
+M1,live_snapshot,1,parse,preferred_categories,True,"[""performing-arts""]","[""performing-arts""]"
+M1,live_snapshot,1,parse,keywords,False,"[""话剧"", ""晚上"", ""票价50美元以内""]",[]
+M1,live_snapshot,1,parse,preferred_time_period,True,"""evening""","""evening"""
+M1,live_snapshot,1,parse,pace,True,null,null
+M1,live_snapshot,1,parse,max_events,True,null,null
+M1,live_snapshot,1,parse,asked_clarification,True,0,false
+M2,live_snapshot,1,parse,preferred_categories,True,"[""concerts""]","[""concerts""]"
+M2,live_snapshot,1,parse,keywords,False,"[""音乐会""]",[]
+M2,live_snapshot,1,parse,preferred_time_period,True,"""evening""","""evening"""
+M2,live_snapshot,1,parse,pace,True,null,null
+M2,live_snapshot,1,parse,max_events,True,null,null
+M2,live_snapshot,1,parse,asked_clarification,True,0,false
+M3,synthetic_fixture,1,parse,preferred_categories,True,"[""performing-arts""]","[""performing-arts""]"
+M3,synthetic_fixture,1,parse,keywords,False,"[""戏剧"", ""表演""]",[]
+M3,synthetic_fixture,1,parse,preferred_time_period,True,null,null
+M3,synthetic_fixture,1,parse,pace,True,null,null
+M3,synthetic_fixture,1,parse,max_events,True,null,null
+M3,synthetic_fixture,1,parse,asked_clarification,True,0,false
+M4,synthetic_fixture,1,parse,preferred_categories,True,"[""concerts""]","[""concerts""]"
+M4,synthetic_fixture,1,parse,keywords,False,"[""音乐会""]",[]
+M4,synthetic_fixture,1,parse,preferred_time_period,True,"""evening""","""evening"""
+M4,synthetic_fixture,1,parse,pace,True,null,null
+M4,synthetic_fixture,1,parse,max_events,True,null,null
+M4,synthetic_fixture,1,parse,asked_clarification,True,0,false
+R1,live_snapshot,1,parse,preferred_categories,True,"[""concerts"", ""performing-arts""]","[""concerts"", ""performing-arts""]"
+R1,live_snapshot,1,parse,keywords,False,"[""演出"", ""音乐会""]",[]
+R1,live_snapshot,1,parse,preferred_time_period,True,"""evening""","""evening"""
+R1,live_snapshot,1,parse,pace,True,null,null
+R1,live_snapshot,1,parse,max_events,True,null,null
+R1,live_snapshot,1,parse,asked_clarification,True,0,false
+R2,live_snapshot,1,parse,preferred_categories,True,"[""concerts"", ""performing-arts"", ""sports"", ""festivals"", ""community""]","""default"""
+R2,live_snapshot,1,parse,keywords,False,"[""晚上"", ""活动""]",[]
+R2,live_snapshot,1,parse,preferred_time_period,True,"""evening""","""evening"""
+R2,live_snapshot,1,parse,pace,True,null,null
+R2,live_snapshot,1,parse,max_events,True,null,null
+R2,live_snapshot,1,parse,asked_clarification,True,0,false
+R3,live_snapshot,1,parse,preferred_categories,True,"[""concerts""]","[""concerts""]"
+R3,live_snapshot,1,parse,keywords,False,"[""音乐会""]",[]
+R3,live_snapshot,1,parse,preferred_time_period,True,null,null
+R3,live_snapshot,1,parse,pace,True,null,null
+R3,live_snapshot,1,parse,max_events,True,null,null
+R3,live_snapshot,1,parse,asked_clarification,True,0,false
+R3,live_snapshot,1,revise_parse,preferred_categories,True,"[""sports""]","[""sports""]"
+R3,live_snapshot,1,revise_parse,keywords,False,"[""体育比赛""]",[]
+R3,live_snapshot,1,revise_parse,preferred_time_period,True,null,null
+R3,live_snapshot,1,revise_parse,pace,True,null,null
+R3,live_snapshot,1,revise_parse,max_events,True,null,null
+R3,live_snapshot,1,revise_parse,asked_clarification,True,0,false
+R4,synthetic_fixture,1,parse,preferred_categories,True,"[""community"", ""concerts""]","[""community"", ""concerts""]"
+R4,synthetic_fixture,1,parse,keywords,False,"[""社区活动"", ""音乐""]",[]
+R4,synthetic_fixture,1,parse,preferred_time_period,True,"""morning""","""morning"""
+R4,synthetic_fixture,1,parse,pace,True,null,null
+R4,synthetic_fixture,1,parse,max_events,True,null,null
+R4,synthetic_fixture,1,parse,asked_clarification,True,0,false
