@@ -444,3 +444,53 @@ def test_prompt_rules_for_count_period_and_pace(api):
     api(llm).post('/llm/preferences', json={'user_text': 'one hockey game', 'constraints': CONSTRAINTS})
     ins = llm.calls[0]['instructions']
     assert '一场' in ins and 'only if the TEXT names that time of day' in ins and 'not a pace' in ins
+
+
+# ------------------------------------------------------------ backend guards (v3)
+# Sentences written for these tests only; none appear in experiments/ or the blind set.
+
+COUNT_POS = ['周日只想去一场livehouse', '帮我安排两个博物馆夜场', '最多排三项', '只选一个就够了', '给我留唯一的空档看电影',
+             '就去一次跳蚤市场', 'I only want one gig tonight', 'Plan two things for Saturday', 'up to 3 stops please',
+             'at most two activities', 'a single show is enough', 'Just one, please.', 'cap the day at 2 events',
+             'No more than four outings', 'one comedy show will do']
+COUNT_NEG = ['想去听听现场乐队', '周末看看艺术展', '安排得轻松一点', '下午到晚上都有空', '我有两个小时左右',
+             'Find me some live music', 'Anything outdoorsy in the afternoon', 'I want a relaxed day',
+             'Something fun near Brooklyn', 'I have about 3 hours', 'show me what is on tonight', '十点前回去']
+
+
+@pytest.mark.parametrize('text', COUNT_POS)
+def test_count_expressions_are_recognised(text):
+    from app.llm import states_event_count
+    assert states_event_count(text)
+
+
+@pytest.mark.parametrize('text', COUNT_NEG)
+def test_no_count_expression(text):
+    from app.llm import states_event_count
+    assert not states_event_count(text)
+
+
+def test_max_events_removed_when_text_states_no_count(api):
+    d = api(Scripted(prefs_reply(max_events=1))).post(
+        '/llm/preferences', json={'user_text': '周末看看艺术展', 'constraints': CONSTRAINTS}).json()
+    assert d['max_events'] is None and 'max_events 1 removed' in d['backend_adjustments'][0]
+
+
+def test_max_events_kept_when_text_states_count(api):
+    d = api(Scripted(prefs_reply(max_events=2))).post(
+        '/llm/preferences', json={'user_text': '帮我安排两个博物馆夜场', 'constraints': CONSTRAINTS}).json()
+    assert d['max_events'] == 2 and d['backend_adjustments'] == []
+
+
+def test_all_categories_become_default(api):
+    from app.events import CATEGORIES
+    d = api(Scripted(prefs_reply(preferred_categories=list(CATEGORIES)))).post(
+        '/llm/preferences', json={'user_text': 'whatever is on is fine', 'constraints': CONSTRAINTS}).json()
+    assert 'preferred_categories' in d['defaults_applied']
+    assert any('all categories' in x for x in d['backend_adjustments'])
+
+
+def test_partial_category_choice_is_kept(api):
+    d = api(Scripted(prefs_reply(preferred_categories=['concerts', 'sports']))).post(
+        '/llm/preferences', json={'user_text': 'music or a game', 'constraints': CONSTRAINTS}).json()
+    assert d['preferences']['preferred_categories'] == ['concerts', 'sports'] and d['backend_adjustments'] == []

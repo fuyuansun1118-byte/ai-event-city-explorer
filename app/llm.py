@@ -80,6 +80,8 @@ class PreferenceResponse(BaseModel):
     defaults_applied: list[str]
     dropped_keywords: list[str] = Field(default_factory=list,
                                         description='Generic words the model returned that were removed from keywords.')
+    backend_adjustments: list[str] = Field(default_factory=list,
+                                           description='Deterministic corrections the backend applied to the model output.')
     clarification_questions: list[ClarificationQuestion] = Field(
         description='Open questions the model or backend could not resolve; the user answers them.')
     requires_confirmation: bool = Field(
@@ -396,6 +398,37 @@ def clean_keywords(raw_keywords):
     return keywords[:5], dropped
 
 
+# ---- deterministic guards applied after the model (do not depend on the model following the prompt)
+
+_CN_NUM = r'(?:[一二两三四五六1-6]|单)'
+# 个 followed by a time/person word is a duration or a group size, not an event count (两个小时, 三个朋友).
+_CN_UNIT = r'(?:场|个(?!小时|钟头|月|星期|礼拜|人|朋友|孩子)|项|次|件|站|档|处)'
+_EN_NUM = r'(?:one|two|three|four|five|six|single|a couple of|[1-6])'
+_EN_UNIT = (r'(?:events?|shows?|activit(?:y|ies)|things?|games?|matches|concerts?|performances?|stops?|items?|plays?'
+            r'|sessions?|outings?|gigs?|tours?|classes|class|screenings?|exhibitions?|exhibits?|parties|party'
+            r'|expos?|fairs?|festivals?|markets?|workshops?|lectures?|talks?|meetups?|tastings?|recitals?|readings?'
+            r'|races?|runs?|walks?|visits?|trips?|sets?|nights?)')
+COUNT_EXPRESSION = re.compile(
+    rf'{_CN_NUM}\s*{_CN_UNIT}|唯一'                                # 一场, 两个, 三项, 唯一(的活动/空档)
+    rf'|(?:最多|至多|不超过|只|就|仅)\s*(?:排|安排|选|去|看|参加)?\s*{_CN_NUM}'  # 最多两…, 只选一…
+    rf'|\b{_EN_NUM}\s+(?:\w+\s+){{0,2}}{_EN_UNIT}\b'             # two events, one jazz show, a single game
+    rf'|\b(?:just|only|up to|at most|no more than|max(?:imum)?(?: of)?|cap(?:ped)?(?: it| the \w+)? at)\s+{_EN_NUM}\b'
+    rf'|\bonly\s+(?:\w+\s+){{0,2}}(?:one|a single)\b'               # only want one
+    r'|\b(?:an?|one)\s+(?:\w+\s+){0,2}(?:event|show|game|match|concert|performance|play|activity)\s+(?:only|is enough|will do)\b',
+    re.I)
+
+
+def states_event_count(text: str) -> bool:
+    """True if the user's text contains an explicit count of events (e.g. 一场, 最多两个, just one, up to 3)."""
+    return bool(COUNT_EXPRESSION.search(text or ''))
+
+
+def all_categories_selected(cats) -> bool:
+    """The model listed every category (or every default one): treat as 'no category preference'."""
+    default = set(Preferences().preferred_categories)
+    return set(cats) >= default
+
+
 def _period_conflicts(period: str | None, c: Constraints) -> list[ClarificationQuestion]:
     if not period:
         return []
@@ -439,7 +472,14 @@ def understand_preferences(req: PreferenceRequest, client) -> PreferenceResponse
         client, task='preferences', instructions=PREFERENCE_INSTRUCTIONS, input_text=input_text,
         schema_name='preferences', schema=PREFERENCE_SCHEMA, parse=parse, context={'text': req.user_text})
 
-    defaults, fields = [], {}
+    defaults, fields, adjustments = [], {}, []
+    max_events = raw['max_events']
+    if max_events is not None and not states_event_count(req.user_text):
+        adjustments.append(f'max_events {max_events} removed: the text states no event count')
+        max_events = None
+    if cats and all_categories_selected(cats):
+        adjustments.append('preferred_categories: all categories listed, treated as no preference (planner default)')
+        cats = []
     if cats:
         fields['preferred_categories'] = cats
     else:
@@ -451,8 +491,9 @@ def understand_preferences(req: PreferenceRequest, client) -> PreferenceResponse
     prefs = Preferences(**fields, keywords=keywords, preferred_time_period=raw['preferred_time_period'])
     questions += _period_conflicts(prefs.preferred_time_period, c)
     # Rule 1: the constraints in the response are the request's object, never model output.
-    return PreferenceResponse(constraints=c, preferences=prefs, max_events=raw['max_events'],
-                              defaults_applied=defaults, dropped_keywords=dropped, clarification_questions=questions,
+    return PreferenceResponse(constraints=c, preferences=prefs, max_events=max_events,
+                              defaults_applied=defaults, dropped_keywords=dropped, backend_adjustments=adjustments,
+                              clarification_questions=questions,
                               requires_confirmation=True, llm=info)
 
 
@@ -738,6 +779,8 @@ def version_info() -> dict:
         'endpoint': OpenAIClient.url,
         'params': {'max_output_tokens': 1500, 'store': False, 'temperature': 'provider default',
                    'structured_output': 'json_schema strict', 'max_attempts': MAX_ATTEMPTS},
+        'postprocess_version': _sha(COUNT_EXPRESSION.pattern + _KEYWORD_OK.pattern + ' '.join(sorted(GENERIC_KEYWORDS))
+                                    + 'all_categories_to_default'),
         'prompt_versions': {
             'preferences': _sha(PREFERENCE_INSTRUCTIONS + json.dumps(PREFERENCE_SCHEMA, sort_keys=True)),
             'explanations': _sha(EXPLANATION_INSTRUCTIONS + json.dumps(explanation_schema(['<ids>']), sort_keys=True)),

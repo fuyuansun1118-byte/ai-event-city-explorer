@@ -54,6 +54,10 @@
 - 文字中看不出类别或节奏时，使用 planner 的默认值，并在 `defaults_applied` 中注明。
 - `keywords` 必须是**英文**搜索词（活动数据是英文的，规则排程按子串匹配标题和描述）：模型返回非英文关键词会被判为无效并重试一次；"show""evening""concert" 这类泛泛的词会被去掉，去掉的词列在 `dropped_keywords` 里。
 - 时段和节奏只在原话明确说到时才填写，不从可用时间推断；"一场""一个"这类说法会解析成 `max_events`。
+- 后端另有两条确定性规则（不依赖模型是否听从提示词），改动都写在 `backend_adjustments` 里：
+  - 原话里没有数量表达（如"一场""最多两个""just one""up to 3"），就清空模型给的 `max_events`；
+  - 模型把所有类别都列出来，视为"没有类别偏好"，改用 planner 的默认类别，并在 `defaults_applied` 注明。
+- `GET /llm/version` 的 `postprocess_version` 是这些后端规则的版本号，提示词没变但规则变了时也能区分。
 - `clarification_questions` 和 `requires_confirmation` 是两回事：前者是需要用户回答的问题（可以为空）；后者**始终为 true**，表示模型解析出的偏好要先显示给用户，用户确认（或修改）后才能用于 `POST /plan`，即使没有任何问题也一样。
 - `clarification_questions[]` 包含 `topic`（date / available_time / budget / category / time_period / pace / other）、`question`、`reason`、`source`。前端显示这些问题，**由用户自己修改表单**后再调用 `/plan`。
 
