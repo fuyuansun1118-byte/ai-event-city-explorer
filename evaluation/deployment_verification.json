@@ -1,7 +1,7 @@
 {
  "note": "Sanitized Docker verification: HTTP status, timings, counts and versions only. No keys, model text, event titles or IDs.",
  "public_deployment": {
-  "checked_at_utc": "2026-12-11T00:32:44.833953+00:00",
+  "checked_at_utc": "2026-12-11T02:22:07.706766+00:00",
   "base_url": "https://ai-event-city-explorer.onrender.com",
   "event_date": "2026-12-12",
   "steps": [
@@ -10,64 +10,64 @@
     "endpoint": "/health",
     "http": 200,
     "passed": true,
-    "latency_ms": 134
+    "latency_ms": 43
    },
    {
     "step": "deploy_status",
     "endpoint": "/deploy/status",
     "http": 200,
     "passed": true,
-    "latency_ms": 38
+    "latency_ms": 117
    },
    {
     "step": "cors_preflight",
     "endpoint": "/llm/preferences",
-    "origin": "https://id-preview--test.lovable.app",
+    "origin": "https://captured-look-match-maker.lovable.app",
     "http": 200,
     "passed": true,
-    "latency_ms": 31
+    "latency_ms": 40
    },
    {
     "step": "config",
     "endpoint": "/config/status",
     "http": 200,
     "passed": true,
-    "latency_ms": 35
+    "latency_ms": 41
    },
    {
     "step": "llm_version",
     "endpoint": "/llm/version",
     "http": 200,
     "passed": true,
-    "latency_ms": 33
+    "latency_ms": 34
    },
    {
     "step": "events",
     "endpoint": "/events?date=2026-12-12&category=concerts&limit=10",
     "http": 200,
     "passed": true,
-    "latency_ms": 969
+    "latency_ms": 558
    },
    {
     "step": "llm_preferences",
     "endpoint": "/llm/preferences",
     "http": 200,
     "passed": true,
-    "latency_ms": 1837
+    "latency_ms": 1503
    },
    {
     "step": "plan",
     "endpoint": "/plan",
     "http": 200,
     "passed": true,
-    "latency_ms": 2349
+    "latency_ms": 2307
    },
    {
     "step": "llm_explanations",
     "endpoint": "/llm/explanations",
     "http": 200,
     "passed": true,
-    "latency_ms": 5198
+    "latency_ms": 3531
    }
   ],
   "counts": {
@@ -83,11 +83,13 @@
   "postprocess_version": "c05fba5ed335cb20",
   "passed": true,
   "deployment": {
-   "commit": "ec5b0d47aff24139cbc1c65032ff7df349bc8e99",
+   "commit": "e1bf69a50b22ce1f8c26786a56ebfe6580de9237",
    "event_source": "live_predicthq",
    "llm_mode": "openai",
-   "cors_allow_origins": [],
-   "cors_allow_origin_regex": "https://([a-z0-9-]+\\.)?(lovable\\.app|lovable\\.dev|lovableproject\\.com)",
+   "cors_allow_origins": [
+    "https://captured-look-match-maker.lovable.app"
+   ],
+   "cors_allow_origin_regex": null,
    "rate_limit_enabled": true,
    "rate_limits_per_minute": {
     "llm": 6,
