@@ -73,3 +73,8 @@
 把新检查用于之前保存的解释（只是统计，不改历史结果）：v2 的 21 份解释中有 4 份会被要求重写（其中 1 份就是 "time to move between venues"，3 份是不匹配关键词的活动没有说明是替代选择）；v1 的 21 份中有 19 份，因为 v1 的关键词几乎都无法匹配英文活动文字。
 
 **验证**：新增 14 个离线测试，用预先写好的模型回复调用真实接口（错误说法被拒并重试、两次都错返回 502、允许的说法一次通过、不匹配活动必须说明是替代、没有关键词时不要求、前端传来的匹配结果被忽略），全部 206 个测试通过。历史实验（v1 `5481fe0c…` 解释提示词）保持原样，不重跑。
+
+**真实验收（一次，2026-12-11 03:4x UTC）**：线上 commit `acc5950`，解释提示词 `23290bed539d715e`。从正式网页的来源调用：输入 "Jazz concerts this evening"，17:00–23:00。
+- `/plan` 选出 2 场：Harlem Jazz Series（`keyword_match_status: matched`，`matched_keywords: ["jazz"]`）和 Pup Punk（`unmatched`，`[]`）。
+- `/llm/explanations` 一次通过（attempts = 1）。不匹配的那场写成 "does not match your keyword 'jazz' … an alternative concert option within your preferred category"；时间说成 "fits within your available hours and respects the planner's 30-minute buffer"；数量说成 "up to three events but only two were selected"；转场的 tradeoff 写明 "real travel time is not accounted for"。没有出现"交通方便""只有 N 场可行""最优"之类的说法。
+- **发现一处检查不到的错误**：summary 写了 "a relaxed pace"，但用户的节奏是 balanced。这是语义错误，现有的规则检查覆盖不到，说明这些检查不是完整的语义验证。
