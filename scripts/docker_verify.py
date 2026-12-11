@@ -81,6 +81,29 @@ def live(base, ui, date, remote=False, origin=None):
     c = httpx.Client(base_url=base, timeout=180, trust_env=remote, headers=headers)
     steps, ok = [], True
 
+    # Containers (and a sleeping free Render instance) need a moment before they accept requests.
+    deadline = time.monotonic() + (120 if remote else 60)
+    while True:
+        try:
+            if c.get('/health').status_code == 200:
+                break
+        except httpx.HTTPError:
+            pass
+        if time.monotonic() > deadline:
+            print('API did not become ready in time; checking anyway.')
+            break
+        print('Waiting for the API to start ...')
+        time.sleep(3)
+    if not remote:
+        ui_deadline = time.monotonic() + 60
+        while time.monotonic() < ui_deadline:
+            try:
+                if httpx.get(ui, timeout=5, trust_env=False).status_code == 200:
+                    break
+            except httpx.HTTPError:
+                pass
+            time.sleep(3)
+
     def call(name, method, path, body=None, check=None):
         nonlocal ok
         t0 = time.perf_counter()
