@@ -1,7 +1,7 @@
 {
  "note": "Sanitized Docker verification: HTTP status, timings, counts and versions only. No keys, model text, event titles or IDs.",
  "public_deployment": {
-  "checked_at_utc": "2026-12-11T02:22:07.706766+00:00",
+  "checked_at_utc": "2026-12-11T02:26:00.324252+00:00",
   "base_url": "https://ai-event-city-explorer.onrender.com",
   "event_date": "2026-12-12",
   "steps": [
@@ -10,14 +10,14 @@
     "endpoint": "/health",
     "http": 200,
     "passed": true,
-    "latency_ms": 43
+    "latency_ms": 49
    },
    {
     "step": "deploy_status",
     "endpoint": "/deploy/status",
     "http": 200,
     "passed": true,
-    "latency_ms": 117
+    "latency_ms": 34
    },
    {
     "step": "cors_preflight",
@@ -25,49 +25,49 @@
     "origin": "https://captured-look-match-maker.lovable.app",
     "http": 200,
     "passed": true,
-    "latency_ms": 40
+    "latency_ms": 30
    },
    {
     "step": "config",
     "endpoint": "/config/status",
     "http": 200,
     "passed": true,
-    "latency_ms": 41
+    "latency_ms": 29
    },
    {
     "step": "llm_version",
     "endpoint": "/llm/version",
     "http": 200,
     "passed": true,
-    "latency_ms": 34
+    "latency_ms": 27
    },
    {
     "step": "events",
     "endpoint": "/events?date=2026-12-12&category=concerts&limit=10",
     "http": 200,
     "passed": true,
-    "latency_ms": 558
+    "latency_ms": 30
    },
    {
     "step": "llm_preferences",
     "endpoint": "/llm/preferences",
     "http": 200,
     "passed": true,
-    "latency_ms": 1503
+    "latency_ms": 1182
    },
    {
     "step": "plan",
     "endpoint": "/plan",
     "http": 200,
     "passed": true,
-    "latency_ms": 2307
+    "latency_ms": 46
    },
    {
     "step": "llm_explanations",
     "endpoint": "/llm/explanations",
     "http": 200,
     "passed": true,
-    "latency_ms": 3531
+    "latency_ms": 3424
    }
   ],
   "counts": {
