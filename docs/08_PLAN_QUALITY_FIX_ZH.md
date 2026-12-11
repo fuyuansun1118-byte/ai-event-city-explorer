@@ -78,3 +78,11 @@
 - `/plan` 选出 2 场：Harlem Jazz Series（`keyword_match_status: matched`，`matched_keywords: ["jazz"]`）和 Pup Punk（`unmatched`，`[]`）。
 - `/llm/explanations` 一次通过（attempts = 1）。不匹配的那场写成 "does not match your keyword 'jazz' … an alternative concert option within your preferred category"；时间说成 "fits within your available hours and respects the planner's 30-minute buffer"；数量说成 "up to three events but only two were selected"；转场的 tradeoff 写明 "real travel time is not accounted for"。没有出现"交通方便""只有 N 场可行""最优"之类的说法。
 - **发现一处检查不到的错误**：summary 写了 "a relaxed pace"，但用户的节奏是 balanced。这是语义错误，现有的规则检查覆盖不到，说明这些检查不是完整的语义验证。
+
+## 第三轮：节奏一致性检查（只做离线测试）
+
+验收时 summary 写了 "a relaxed pace"，但 `preferences.pace` 是 balanced。新增确定性检查 `pace_problems`：只看明确描述这份日程节奏的肯定表述（"<词> pace"、"<词>-paced"、"<词> schedule/itinerary/plan"、"pace is <词>"、"节奏轻松" 等），与 `preferences.pace` 不一致就要求重写；否定、比较、建议和普通形容词不算。重试用完仍不通过时返回原有的 `502 LLM_INVALID_OUTPUT`（`retryable: true`，提示日程本身不受影响），前端应保留日程。
+
+提示词加了一条"提到节奏时只能用 preferences.pace"，版本从 `23290bed539d715e` 变为 `0692497bed39e537`。
+
+**验证**：新增 19 个离线测试（6 个错误说法被拒并重试、10 个否定/比较/建议/普通形容词不误判、relaxed 日程可以写 relaxed、重试用完返回原错误且请求中的日程不变、没有节奏时不检查），全部 225 个测试通过；对之前保存的 42 份解释运行这条规则，0 次触发。**本次没有重新做线上验收**；这仍是规则匹配，换一种说法（例如 "an unhurried evening"）可能检查不到，不代表解释在语义上全部正确。

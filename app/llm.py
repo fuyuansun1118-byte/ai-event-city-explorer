@@ -627,6 +627,8 @@ Rules:
   buffer between events, and then add that real travel time is not checked. Never say travel is easy or
   manageable, that venues are near each other, that there is enough time to get between venues, or that a
   route works: the app has no routes or travel times.
+- Pace: the plan's pace is preferences.pace. If you mention the pace, use that pace; never describe this
+  plan as relaxed, balanced or busy when preferences.pace says otherwise.
 - Number of events: events are selected up to the configured limit (plan_flags.effective_max_events); say
   so in those terms. Never say that only N events fit, exist or were available, that no other events were
   possible, that all events were searched, or that the plan is the best or optimal one: the planner is a
@@ -687,19 +689,73 @@ _ALL_MATCH = re.compile(r"\b(?:all|every|each)\b[^.!?]{0,40}\b(?:match|matches|f
                         r"|都(?:符合|匹配)|全部(?:符合|匹配)", re.I)
 
 
+PACE_WORDS = {
+    'relaxed': r'relaxed|relaxing|leisurely|laid[- ]back|slow|easy|easy[- ]?going|unhurried|gentle|calm',
+    'balanced': r'balanced|moderate|steady|even',
+    'busy': r'busy|packed|fast|full|hectic|brisk|intense|action[- ]packed',
+}
+_PACE_ANY = '|'.join(PACE_WORDS.values())
+_PACE_KIND = {k: re.compile(rf'^(?:{v})$', re.I) for k, v in PACE_WORDS.items()}
+# Only explicit descriptions of the plan's pace count: "<word> pace", "<word>-paced", "<word> schedule/itinerary/plan",
+# "pace is <word>". A plain adjective elsewhere ("relaxing jazz", "a calm venue") is not a pace claim.
+_PACE_CLAIM = re.compile(
+    rf'\b(?P<a>{_PACE_ANY})(?:\s+pace\b|-paced\b|\s+(?:schedule|itinerary|plan)\b)'
+    rf'|\bpace\s+(?:is|stays|remains|feels|will\s+be|seems)\s+(?:\w+\s+)?(?P<b>{_PACE_ANY})\b', re.I)
+_PACE_CLAIM_ZH = re.compile(r'节奏(?:很|较|比较|偏|更)?(轻松|悠闲|平衡|适中|均衡|紧凑|繁忙)|(轻松|悠闲|平衡|适中|均衡|紧凑|繁忙)的?节奏')
+_PACE_ZH = {'轻松': 'relaxed', '悠闲': 'relaxed', '平衡': 'balanced', '适中': 'balanced', '均衡': 'balanced',
+            '紧凑': 'busy', '繁忙': 'busy'}
+_PACE_QUALIFIER_BEFORE = re.compile(
+    r"(?:\bmore|\bless|\bnot(?:\s+a)?|n't(?:\s+a)?|\bno|\bnever|\brather\s+than(?:\s+a)?|\binstead\s+of(?:\s+a)?"
+    r"|\bunlike(?:\s+a)?|\bwithout(?:\s+a)?|\bthan(?:\s+a)?|\bif\s+you\s+want(?:\s+a)?|\bprefer(?:\s+a)?"
+    r"|\b(?:choose|pick|switch\s+to|try|consider|select|set|opt\s+for|change\s+to|want)(?:\s+a)?"
+    r"|不是|并非|而不是|比|更)\s*$", re.I)
+
+
+def pace_problems(text: str, pace: str | None) -> list[str]:
+    """Affirmative statements that call THIS plan a different pace from preferences.pace.
+
+    Skipped (not claims about this plan's pace): negations ("not a busy pace"), comparisons ("less packed
+    than", "a more relaxed pace", "rather than a busy schedule") and adjectives that do not describe the pace
+    ("relaxing jazz", "a calm venue"). Pattern rules only; other wordings are not caught."""
+    if pace not in PACE_WORDS:
+        return []
+    out = []
+    for sent in _sentences(text):
+        found = []
+        for m in _PACE_CLAIM.finditer(sent):
+            group = 'a' if m.group('a') else 'b'
+            word = m.group(group)
+            kind = next(k for k, rx in _PACE_KIND.items() if rx.match(word))
+            before = sent[max(0, m.start(group) - 30):m.start(group)]
+            after = sent[m.end():m.end() + 12]
+            if _PACE_QUALIFIER_BEFORE.search(before) or re.match(r'\s*than\b', after, re.I):
+                continue
+            found.append(kind)
+        for m in _PACE_CLAIM_ZH.finditer(sent):
+            word = m.group(1) or m.group(2)
+            if _PACE_QUALIFIER_BEFORE.search(sent[max(0, m.start() - 6):m.start()]):
+                continue
+            found.append(_PACE_ZH[word])
+        for kind in dict.fromkeys(found):
+            if kind != pace:
+                out.append(f'describes the plan as a {kind} pace although the pace is {pace} ("{sent[:80]}")')
+    return out
+
+
 def _sentences(text: str) -> list[str]:
     return [x.strip() for x in _SENTENCE.findall(text or '') if x.strip()]
 
 
 def claim_problems(summary: str, reasons: dict[str, str], tradeoffs: list[str], keyword_match: dict[str, str],
-                   keywords: list[str]) -> list[str]:
+                   keywords: list[str], pace: str | None = None) -> list[str]:
     """Deterministic checks for claims the app cannot support (pattern rules, not full semantic verification).
 
     - travel/route claims ("travel is manageable", "venues are close") unless the sentence says travel is not verified;
     - scarcity or global-search claims ("only three events fit", "optimal plan") unless explicitly negated;
     - for events whose keyword_match is "unmatched": the reason must say it is an alternative / does not match,
       must not claim it matches a requested keyword, and must not call it perfect or ideal;
-    - when any event is unmatched, no text may say that all events match the user's interests.
+    - when any event is unmatched, no text may say that all events match the user's interests;
+    - the plan must not be described as a different pace from preferences.pace (see pace_problems).
     """
     problems = []
     texts = [('summary', summary)] + [('reason', r) for r in reasons.values()] + [('tradeoff', t) for t in tradeoffs]
@@ -708,6 +764,7 @@ def claim_problems(summary: str, reasons: dict[str, str], tradeoffs: list[str], 
             if _TRAVEL.search(sent) and not _UNVERIFIED.search(sent):
                 problems.append(f'claims travel or route feasibility ("{sent[:80]}"); only a fixed buffer is known, '
                                 'so either drop it or say real travel time is not checked')
+            problems.extend(pace_problems(sent, pace))
             if _SCARCITY.search(sent) and not _NOT_EVIDENCE.search(sent):
                 problems.append(f'claims scarcity, a complete search or an optimal plan ("{sent[:80]}"); '
                                 'say events were selected up to the configured limit')
@@ -849,7 +906,8 @@ def explain_itinerary(req: ExplanationRequest, client) -> ExplanationResponse:
         if problems:
             raise LLMOutputError('Text ' + '; '.join(problems) + '. Do not state prices, times or links.')
         claims = claim_problems(str(raw['summary']), {x['event_id']: str(x['reason']) for x in expl},
-                                [str(t) for t in raw['tradeoffs']], keyword_match, keywords)
+                                [str(t) for t in raw['tradeoffs']], keyword_match, keywords,
+                                pace=req.preferences.pace)
         if claims:
             raise LLMOutputError('Unsupported claims: ' + '; '.join(claims) + '.')
         order = {i: n for n, i in enumerate(ids)}

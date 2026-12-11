@@ -584,3 +584,64 @@ def test_all_events_match_claim_is_rejected_when_one_is_unmatched():
                            [], {'a': 'matched', 'b': 'unmatched'}, ['jazz'])
     assert any('says all events match' in p for p in probs)
     assert claim_problems('Jazz all evening.', {'a': 'Jazz.'}, [], {'a': 'matched'}, ['jazz']) == []
+
+
+# ------------------------------------------------------------ pace consistency (acceptance finding, 2026-12-11)
+# context() uses pace "balanced". Pattern rules only: they catch explicit pace descriptions, not every wording.
+
+@pytest.mark.parametrize('bad', [
+    'Two jazz concerts at a relaxed pace.',                                        # the live acceptance sentence type
+    'balancing your interest in jazz and a relaxed pace with varied musical styles.',
+    'A busy schedule of jazz tonight.',
+    'The pace is fairly relaxed.',
+    'A fast-paced evening of jazz.',
+    '晚上两场爵士，节奏轻松。',
+])
+def test_plan_described_with_another_pace_is_rejected_and_retried(api, bad):
+    good = expl('Two jazz concerts at a balanced pace.', OK_REASONS)
+    llm = Scripted(expl(bad, OK_REASONS), good)
+    r = api(llm).post('/llm/explanations', json=context())
+    assert r.status_code == 200 and r.json()['llm']['attempts'] == 2, r.text
+    assert 'describes the plan as a' in llm.calls[1]['input_text']
+    assert r.json()['summary'] == good['summary']
+
+
+@pytest.mark.parametrize('ok', [
+    'Two jazz concerts at a balanced pace.',                                   # same pace
+    'This is not a busy schedule.',                                            # negation
+    "It isn't a relaxed pace, but it is balanced.",                            # negation
+    'A more relaxed pace than a busy day would need fewer events.',            # comparison
+    'Less packed than a busy itinerary.',                                      # comparison
+    'Rather than a busy schedule, it keeps a balanced pace.',                  # contrast
+    'Choose a relaxed pace if you want more downtime.',                        # suggestion, not this plan
+    'Enjoy relaxing jazz in a calm venue.',                                    # ordinary adjectives
+    'A slow-burning set and a busy bar scene.',                                # ordinary adjectives
+    'The music is fast and the crowd is full of energy.',                      # ordinary adjectives
+])
+def test_negation_comparison_and_ordinary_adjectives_are_not_flagged(api, ok):
+    r = api(Scripted(expl(ok, OK_REASONS))).post('/llm/explanations', json=context())
+    assert r.status_code == 200 and r.json()['llm']['attempts'] == 1, r.text
+
+
+def test_matching_pace_word_is_allowed_for_relaxed_plans(api):
+    ctx = context(pace='relaxed')
+    reasons = {i: 'A jazz concert that matches your "jazz" keyword.' for i in ctx['validated_itinerary']['event_ids']}
+    r = api(Scripted(expl('A relaxed pace, as you asked.', reasons))).post('/llm/explanations', json=ctx)
+    assert r.status_code == 200 and r.json()['llm']['attempts'] == 1, r.text
+
+
+def test_wrong_pace_after_retries_returns_existing_error_and_keeps_itinerary(api):
+    ctx = context()
+    before = deepcopy(ctx)
+    bad = expl('Two jazz concerts at a relaxed pace.', OK_REASONS)
+    llm = Scripted(bad, bad)
+    r = api(llm).post('/llm/explanations', json=ctx)
+    err = r.json()['error']
+    assert r.status_code == 502 and err['code'] == 'LLM_INVALID_OUTPUT' and err['retryable'] is True
+    assert 'itinerary itself is unaffected' in err['message'] and 'relaxed pace' not in r.text
+    assert len(llm.calls) == 2 and ctx == before          # the request's itinerary is not altered
+
+
+def test_pace_is_unchecked_without_a_known_pace():
+    from app.llm import pace_problems
+    assert pace_problems('A relaxed pace.', None) == []
