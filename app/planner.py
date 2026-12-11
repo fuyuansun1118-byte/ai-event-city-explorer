@@ -121,6 +121,11 @@ def show_key(event):
     return ('title_place',title,place) if title and place else None
 
 
+def keyword_status(keywords,hits):
+    """Per-event keyword result of the planner's own substring match (title + description), never the model's."""
+    return 'not_requested' if not keywords else 'matched' if hits else 'unmatched'
+
+
 def preference_coverage(p,events,eligible,chosen,rejected,source):
     """For each selected category and keyword: was it retrieved, did it fit the constraints, was it chosen.
 
@@ -233,6 +238,7 @@ def build_plan(request,events,source,now=None):
             'planned_end':item['end'].astimezone(NY).isoformat(),
             'end_time_estimated':item['estimated'],'venue':item['event'].get('venue'),
             'source_url':item['event'].get('source_url'),'matched_keywords':item['keyword_hits'],
+            'keyword_match_status':keyword_status(p.keywords,item['keyword_hits']),
             'address':item['event'].get('address'),'latitude':item['event'].get('latitude'),
             'longitude':item['event'].get('longitude'),
             'other_showtimes':[{'event_id':x['event_id'],'start_local':by_id[x['event_id']]['event'].get('start_local')}

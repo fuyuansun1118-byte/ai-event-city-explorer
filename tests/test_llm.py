@@ -494,3 +494,93 @@ def test_partial_category_choice_is_kept(api):
     d = api(Scripted(prefs_reply(preferred_categories=['concerts', 'sports']))).post(
         '/llm/preferences', json={'user_text': 'music or a game', 'constraints': CONSTRAINTS}).json()
     assert d['preferences']['preferred_categories'] == ['concerts', 'sports'] and d['backend_adjustments'] == []
+
+
+# ------------------------------------------------------------ explanation claims (real-web test, 2026-12-10)
+# Scripted model replies go through the real /llm/explanations endpoint; the backend checks are pattern rules,
+# so these tests document what they catch, not a full semantic guarantee.
+
+def expl(summary, reasons, tradeoffs=()):
+    return {'summary': summary, 'event_explanations': [{'event_id': i, 'reason': r} for i, r in reasons.items()],
+            'tradeoffs': list(tradeoffs)}
+
+
+OK_REASONS = {'a': 'A jazz concert that matches your "jazz" keyword.', 'b': 'Another jazz concert later in the evening.'}
+
+
+@pytest.mark.parametrize('bad_summary', [
+    'Two jazz concerts, keeping travel and timing manageable.',
+    'Two concerts close to each other, so getting between them is easy.',
+    'Only three events fit the balanced pace and timing constraints.',
+    'This is the best possible plan for your evening.',
+    'We searched all events in New York to build this plan.',
+])
+def test_unsupported_travel_and_scarcity_claims_are_rejected_and_retried(api, bad_summary):
+    good = expl('Two jazz concerts within your available hours, separated by the configured fixed buffer; '
+                'real travel time is not checked. Events were selected up to the configured limit.', OK_REASONS)
+    llm = Scripted(expl(bad_summary, OK_REASONS), good)
+    r = api(llm).post('/llm/explanations', json=context())
+    assert r.status_code == 200 and r.json()['llm']['attempts'] == 2, r.text
+    assert 'Unsupported claims' in llm.calls[1]['input_text']
+    assert r.json()['summary'] == good['summary']
+
+
+def test_bad_claim_twice_returns_error_not_text(api):
+    bad = expl('Only two events fit tonight, keeping travel manageable.', OK_REASONS)
+    r = api(Scripted(bad, bad)).post('/llm/explanations', json=context())
+    assert r.status_code == 502 and 'Only two events' not in r.text
+
+
+@pytest.mark.parametrize('ok_text', [
+    'The plan fits your available hours and keeps the fixed 30-minute buffer; actual travel time is not verified.',
+    'Events were selected up to the configured limit of 3; this does not mean only three events fit.',
+    'A relaxed evening of jazz.',
+])
+def test_allowed_wording_passes_first_time(api, ok_text):
+    r = api(Scripted(expl(ok_text, OK_REASONS))).post('/llm/explanations', json=context())
+    assert r.status_code == 200 and r.json()['llm']['attempts'] == 1, r.text
+
+
+def test_unmatched_event_must_be_called_an_alternative(api):
+    ctx = context(keywords=['basketball'])          # fixtures say "jazz", so both events match no keyword
+    model_input = None
+    bad = expl('Two concerts.', {'a': 'A concert that perfectly matches your basketball interest.',
+                                 'b': 'Another great concert for you.'})
+    good = expl('Two concerts.', {'a': 'An alternative within your selected concerts category; it does not match '
+                                       'your "basketball" keyword.',
+                                  'b': 'Also an alternative in the concerts category without a keyword match.'})
+    llm = Scripted(bad, good)
+    r = api(llm).post('/llm/explanations', json=ctx)
+    assert r.status_code == 200 and r.json()['llm']['attempts'] == 2, r.text
+    feedback = llm.calls[1]['input_text']
+    assert 'claims a match although it matched none of the keywords' in feedback
+    assert 'must say it is an alternative' in feedback          # event b
+    model_input = llm.calls[0]['input_text']
+    assert model_input.count('"keyword_match": "unmatched"') == 2
+
+
+def test_no_keywords_means_no_alternative_wording_required(api):
+    ctx = context(keywords=[])
+    llm = Scripted(expl('Two concerts.', {'a': 'A concert in your preferred category.', 'b': 'A later concert.'}))
+    r = api(llm).post('/llm/explanations', json=ctx)
+    assert r.status_code == 200 and r.json()['llm']['attempts'] == 1
+    assert llm.calls[0]['input_text'].count('"keyword_match": "not_requested"') == 2
+
+
+def test_keyword_status_is_recomputed_not_taken_from_the_client(api):
+    ctx = context(keywords=['basketball'])
+    for item in ctx['validated_itinerary']['items']:      # a client claims matches that do not exist
+        item['matched_keywords'] = ['basketball']; item['keyword_match_status'] = 'matched'
+    good = expl('Two concerts.', {'a': 'An alternative in the concerts category; it does not match your keywords.',
+                                  'b': 'Also an alternative without a keyword match.'})
+    llm = Scripted(good)
+    assert api(llm).post('/llm/explanations', json=ctx).status_code == 200
+    assert '"keyword_match": "matched"' not in llm.calls[0]['input_text']
+
+
+def test_all_events_match_claim_is_rejected_when_one_is_unmatched():
+    from app.llm import claim_problems
+    probs = claim_problems('All three events match your interests.', {'a': 'Jazz.', 'b': 'An alternative event.'},
+                           [], {'a': 'matched', 'b': 'unmatched'}, ['jazz'])
+    assert any('says all events match' in p for p in probs)
+    assert claim_problems('Jazz all evening.', {'a': 'Jazz.'}, [], {'a': 'matched'}, ['jazz']) == []

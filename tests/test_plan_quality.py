@@ -174,3 +174,13 @@ def test_keyword_lookup_when_pages_are_truncated(monkeypatch):
         assert d['validated_itinerary']['event_ids'] == ['kw']
     finally:
         app.dependency_overrides.clear()
+
+
+def test_keyword_match_status_per_selected_event():
+    rows = [ev('a', '10:00', '11:00', title='Basketball game'), ev('b', '15:00', '16:00', title='Fencing open')]
+    items = plan(rows, keywords=['basketball'])['validated_itinerary']['items']
+    assert [(i['event_id'], i['keyword_match_status'], i['matched_keywords']) for i in items] == \
+        [('a', 'matched', ['basketball']), ('b', 'unmatched', [])]
+    assert {i['keyword_match_status'] for i in plan(rows)['validated_itinerary']['items']} == {'not_requested'}
+    r = plan(rows, keywords=['basketball'])
+    assert r['llm_context']['validated_itinerary']['items'][1]['keyword_match_status'] == 'unmatched'

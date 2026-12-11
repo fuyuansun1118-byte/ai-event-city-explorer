@@ -81,6 +81,15 @@
 ```
 时间、地点、价格、链接请用 `/plan` 的 `validated_itinerary` 显示，不要从解释文字里解析。`/plan` 返回 `status: empty` 时不要调用本接口（调用会返回 422）。
 
+**解释的事实表述限制**（提示词 `23290bed539d715e` 起，之前是 `5481fe0c7886375f`）：
+- 关键词匹配状态由后端按排程器的规则重新计算（标题加描述的子串匹配），不采用前端传来的值，也不由模型判断；每个活动以 `keyword_match`（`matched` / `unmatched` / `not_requested`）传给模型。
+- 后端对模型回复做确定性的模式检查（`claim_problems`），不通过就带着错误说明让模型重写一次，两次都不通过返回 502，不显示有问题的文字：
+  - 交通或路线说法（如 "travel is manageable"、"venues are close"）必须同一句写明"实际交通时间未核实"，否则拒绝；
+  - "only N events fit"、"no other events"、"best/optimal plan"、"searched all events" 这类说法拒绝，除非明确否定（如 "this does not mean only three events fit"）；
+  - `unmatched` 的活动：理由必须说明它是所选类别内的替代选择、不匹配关键词，不能声称匹配关键词或"完美符合"；有 `unmatched` 活动时，不能说"所有活动都符合兴趣"。
+- 这些是**规则匹配，不是完整的语义验证**：换一种说法表达同样的错误意思可能检查不出来；没有关键词的"为什么没匹配"之类的编造只靠提示词约束。
+- 用户可见的解释仍为英文（`output_language: "en"`）。
+
 ## 错误格式
 
 `/llm/*` 的所有错误都按组员约定的格式返回（`/events`、`/plan` 仍是原来的 `{"detail": ...}`，不受影响）：

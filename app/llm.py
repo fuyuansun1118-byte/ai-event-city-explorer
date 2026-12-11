@@ -615,9 +615,22 @@ planner has ALREADY built and validated. You never choose, add, remove, reorder 
 Rules:
 - event_explanations: exactly one entry for every selected event_id, and no other IDs.
 - reason: 1-2 sentences on why the event fits the user's preferences, using only the given data
-  (title, category, description, matched_keywords, preferences).
+  (title, category, description, keyword_match, matched_keywords, preferences).
 - tradeoffs: 0-3 short, honest notes on what the plan gives up (e.g. limited by pace, few keyword matches).
 - summary: 1-3 sentences for the whole day.
+- Keywords: each event has keyword_match. "matched": it matched the listed matched_keywords. "unmatched": the
+  user gave keywords and this event matches none of them; say plainly that it is an alternative within the
+  selected categories that does not match the user's keywords, never say it fits, matches or is perfect for
+  their interests or keywords, and do not guess why it did not match. "not_requested": the user gave no
+  keywords; do not talk about keyword matching.
+- Timing and travel: you may say the plan fits the user's available hours and keeps the configured fixed
+  buffer between events, and then add that real travel time is not checked. Never say travel is easy or
+  manageable, that venues are near each other, that there is enough time to get between venues, or that a
+  route works: the app has no routes or travel times.
+- Number of events: events are selected up to the configured limit (plan_flags.effective_max_events); say
+  so in those terms. Never say that only N events fit, exist or were available, that no other events were
+  possible, that all events were searched, or that the plan is the best or optimal one: the planner is a
+  simple heuristic and its candidate search can be cut off by a page limit.
 - null means UNKNOWN. Do not write any clock time, duration, dollar amount, web address or ticket link;
   the app shows those facts from the source data. Never call an estimated end time official, never say
   a price is known, free, cheap or within budget when it is null, and never say tickets are available.
@@ -639,6 +652,84 @@ _FREE_TIME_BEFORE = re.compile(r'\b(?:evening|afternoon|morning|day|night|schedu
                                re.I)
 _NEGATION = re.compile(r"(?:\bnot\b|n't\b|\bno\b|\bnever\b|\bcannot\b|\bunknown\b|\bunconfirmed\b|\bunclear\b"
                        r"|\bwhether\b|不|未|无法|并非|没|非|是否)", re.I)
+
+
+_SENTENCE = re.compile(r'[^.!?。！？;；]+[.!?。！？;；]?')
+_TRAVEL = re.compile(
+    r"\b(?:travel(?:l?ing)?|commut\w*|transit|subway|walk(?:ing)?\s+distance|walkable|nearby|close\s+(?:by|together|to\s+each\s+other)"
+    r"|short\s+(?:walk|ride|trip|hop|distance)|easy\s+to\s+(?:get|reach)|get(?:ting)?\s+(?:there|between|around|from)"
+    r"|move\s+between|make\s+it\s+(?:to|in\s+time)|in\s+time\s+(?:for|to)|routes?|logistics)\b"
+    r"|交通|路程|距离(?:很)?近|很近|步行|顺路|来得及", re.I)
+_UNVERIFIED = re.compile(
+    r"\bnot\s+(?:\w+\s+)?(?:verified|checked|confirmed|calculated|guaranteed|included|considered|known)\b|\bunverified\b"
+    r"|\b(?:does|do|did|is|are)(?:\s+not|n't)\s+(?:verify|check|account|include|guarantee|reflect|calculate|consider)"
+    r"|\bunknown\b|\bcannot\s+be\s+(?:verified|confirmed|checked)|未(?:核实|验证|确认|计算)|不保证|无法确认|不代表", re.I)
+_SCARCITY = re.compile(
+    r"\bonly\s+(?:\w+\s+){0,3}(?:events?|options?|shows?|activities|stops|ones)\s+(?:\w+\s+){0,3}"
+    r"(?:fit|fits|fitted|match|matched|matches|available|exist|existed|found|qualif\w*|worked|works|possible)\b"
+    r"|\bno\s+other\s+(?:events?|options?|shows?|activities)\b|\bthe\s+only\s+(?:events?|options?|shows?|activities)\b"
+    r"|\b(?:all|every)\s+(?:available\s+|possible\s+)?(?:events?|options?)\s+(?:in|across|that|were)\b"
+    r"|\bsearched\s+(?:all|every|the\s+whole|the\s+entire)\b|\b(?:best|optimal)\s+(?:possible\s+)?"
+    r"(?:itinerary|plan|schedule|combination|selection|choice)\b|\boptimal\b|\bbest\s+possible\b"
+    r"|只有.{0,8}(?:符合|可行|可选|满足)|没有其他|最优|最佳(?:行程|安排|组合)|所有活动", re.I)
+_NOT_EVIDENCE = re.compile(r"\b(?:not|n't)\s+(?:mean|imply|evidence|indicate|suggest|show)|\bis\s+not\s+evidence"
+                           r"|不代表|不意味着|并不说明", re.I)
+_MATCH_CLAIM = re.compile(r"\b(?:match(?:es|ed|ing)?|fit(?:s|ting)?|align(?:s|ed)?|satisf(?:y|ies|ying)|suits?)\b"
+                          r"|符合|匹配|契合", re.I)
+_PERFECT = re.compile(r"\b(?:perfect(?:ly)?|exactly|ideal(?:ly)?|right\s+up\s+your\s+alley)\b|完美|正是", re.I)
+_ALT_ACK = re.compile(
+    r"\balternative\b|\b(?:does|do|did)(?:\s+not|n't)\s+(?:mention|match|include|reference|contain)"
+    r"|\bno\s+(?:keyword|direct)\s+match|\bnot\s+(?:a\s+)?(?:direct\s+)?(?:keyword\s+)?match"
+    r"|\bwithout\s+(?:a\s+)?(?:keyword|matching)|\bnone\s+of\s+(?:your|the)\s+keywords|\bunrelated\s+to\s+your\s+keywords?"
+    r"|替代|未匹配|不匹配|没有匹配|未命中", re.I)
+_NEG_WORD = re.compile(r"\bnot\b|n't\b|\bno\b|\bnone\b|\bwithout\b|不|未|没", re.I)
+_ALL_MATCH = re.compile(r"\b(?:all|every|each)\b[^.!?]{0,40}\b(?:match|matches|fit|fits|align|aligns)\b"
+                        r"|都(?:符合|匹配)|全部(?:符合|匹配)", re.I)
+
+
+def _sentences(text: str) -> list[str]:
+    return [x.strip() for x in _SENTENCE.findall(text or '') if x.strip()]
+
+
+def claim_problems(summary: str, reasons: dict[str, str], tradeoffs: list[str], keyword_match: dict[str, str],
+                   keywords: list[str]) -> list[str]:
+    """Deterministic checks for claims the app cannot support (pattern rules, not full semantic verification).
+
+    - travel/route claims ("travel is manageable", "venues are close") unless the sentence says travel is not verified;
+    - scarcity or global-search claims ("only three events fit", "optimal plan") unless explicitly negated;
+    - for events whose keyword_match is "unmatched": the reason must say it is an alternative / does not match,
+      must not claim it matches a requested keyword, and must not call it perfect or ideal;
+    - when any event is unmatched, no text may say that all events match the user's interests.
+    """
+    problems = []
+    texts = [('summary', summary)] + [('reason', r) for r in reasons.values()] + [('tradeoff', t) for t in tradeoffs]
+    for _, text in texts:
+        for sent in _sentences(text):
+            if _TRAVEL.search(sent) and not _UNVERIFIED.search(sent):
+                problems.append(f'claims travel or route feasibility ("{sent[:80]}"); only a fixed buffer is known, '
+                                'so either drop it or say real travel time is not checked')
+            if _SCARCITY.search(sent) and not _NOT_EVIDENCE.search(sent):
+                problems.append(f'claims scarcity, a complete search or an optimal plan ("{sent[:80]}"); '
+                                'say events were selected up to the configured limit')
+    unmatched = [i for i, v in keyword_match.items() if v == 'unmatched']
+    words = [k.casefold() for k in keywords]
+    for eid in unmatched:
+        reason = reasons.get(eid, '')
+        if not _ALT_ACK.search(reason):
+            problems.append(f'the reason for {eid} must say it is an alternative within the selected categories '
+                            'that does not match the user\'s keywords')
+        for sent in _sentences(reason):
+            low = sent.casefold()
+            claims_kw = any(w in low for w in words) and _MATCH_CLAIM.search(sent)
+            if (claims_kw or _PERFECT.search(sent)) and not (_ALT_ACK.search(sent) or _NEG_WORD.search(sent)):
+                problems.append(f'the reason for {eid} claims a match although it matched none of the keywords '
+                                f'("{sent[:80]}")')
+    if unmatched:
+        for _, text in texts:
+            for sent in _sentences(text):
+                if _ALL_MATCH.search(sent) and not _NEG_WORD.search(sent):
+                    problems.append(f'says all events match although some match no keyword ("{sent[:80]}")')
+    return list(dict.fromkeys(problems))
 
 
 def fabrication_problems(text: str, records: list[dict], c: Constraints | None) -> list[str]:
@@ -718,6 +809,13 @@ def explain_itinerary(req: ExplanationRequest, client) -> ExplanationResponse:
     plan = req.validated_itinerary
     selected = [records[i] for i in ids]
 
+    # Keyword status is recomputed here with the planner's rule (substring of title + description), so neither the
+    # client nor the model can change it.
+    keywords = list(req.preferences.keywords)
+    hits = {i: [k for k in keywords if k in (str(r.get('title', '')) + ' ' + str(r.get('description', ''))).casefold()]
+            for i, r in records.items()}
+    keyword_match = {i: 'not_requested' if not keywords else 'matched' if hits[i] else 'unmatched' for i in hits}
+
     def brief(item):
         e = records[item['event_id']]
         return {'event_id': e['id'], 'title': e.get('title'), 'category': e.get('category'),
@@ -725,7 +823,7 @@ def explain_itinerary(req: ExplanationRequest, client) -> ExplanationResponse:
                 'source_start_local': e.get('start_local'), 'source_end_local': e.get('end_local'),
                 'end_time_estimated_by_planner': bool(item.get('end_time_estimated')),
                 'price': e.get('price'), 'price_status': e.get('price_status'),
-                'matched_keywords': item.get('matched_keywords') or []}
+                'keyword_match': keyword_match[e['id']], 'matched_keywords': hits[e['id']]}
 
     payload = {'user_text': req.user_text, 'output_language': req.output_language,
                'preferences': req.preferences.model_dump(),
@@ -750,6 +848,10 @@ def explain_itinerary(req: ExplanationRequest, client) -> ExplanationResponse:
         problems = sorted({p for t in texts for p in fabrication_problems(t, selected, req.constraints)})
         if problems:
             raise LLMOutputError('Text ' + '; '.join(problems) + '. Do not state prices, times or links.')
+        claims = claim_problems(str(raw['summary']), {x['event_id']: str(x['reason']) for x in expl},
+                                [str(t) for t in raw['tradeoffs']], keyword_match, keywords)
+        if claims:
+            raise LLMOutputError('Unsupported claims: ' + '; '.join(claims) + '.')
         order = {i: n for n, i in enumerate(ids)}
         return (str(raw['summary']).strip(),
                 [EventExplanation(event_id=x['event_id'], reason=str(x['reason']).strip())
