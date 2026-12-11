@@ -1,5 +1,6 @@
 """Deterministic, bounded greedy planning. Never calls an LLM or invents events."""
 from collections import Counter
+import re
 from datetime import date as Date, datetime, time, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from typing import Literal
@@ -101,6 +102,69 @@ def verified_price(event):
     return money(event.get('price')) if event.get('price_status')=='verified' and event.get('price') is not None else None
 
 
+_SHOWTIME=re.compile(r'\b\d{1,2}(?::\d{2})?\s*(?:am|pm)\b|\b(?:matinee|evening|night|late|early)\s+(?:show|performance)\b')
+
+
+def _norm(text):
+    return ' '.join(re.sub(r'[^\w]+',' ',str(text or '').casefold()).split())
+
+
+def show_key(event):
+    """Identity of a show across its performances on one day, or None when it cannot be established safely.
+
+    Uses the provider's event-group (series) ID when present. Otherwise falls back to the title without
+    clock times plus a known place (venue ID, venue name or street address). Events without any place
+    information are never merged, so unrelated events that merely share a title stay separate."""
+    if event.get('series_id'):return ('series',event['series_id'])
+    title=_norm(_SHOWTIME.sub(' ',str(event.get('title') or '').casefold()))
+    place=event.get('venue_id') or _norm(event.get('venue')) or _norm(event.get('address'))
+    return ('title_place',title,place) if title and place else None
+
+
+def preference_coverage(p,events,eligible,chosen,rejected,source):
+    """For each selected category and keyword: was it retrieved, did it fit the constraints, was it chosen.
+
+    Lets the response say *why* a stated interest is missing instead of silently substituting other events."""
+    reasons={x['event_id']:x['reasons'] for x in rejected}
+    chosen_ids={x['event']['id'] for x in chosen};eligible_ids={e['id'] for e in eligible}
+    truncated=bool(source.get('search_truncated'))
+
+    def status(pool):
+        ids=[e['id'] for e in pool]
+        top=Counter(r for i in ids if i in reasons for r in reasons[i] if r!='category_not_selected')
+        entry={'retrieved':len(ids),'fit_constraints':sum(i in eligible_ids for i in ids),
+               'selected':sum(i in chosen_ids for i in ids)}
+        if entry['selected']:entry['status']='selected'
+        elif not ids:entry['status']='not_retrieved_search_truncated' if truncated else 'not_retrieved'
+        elif not entry['fit_constraints']:entry['status']='none_fit_constraints';entry['main_reasons']=dict(top.most_common(3))
+        else:entry['status']='not_selected'
+        return entry
+
+    def text(e):return (str(e.get('title',''))+' '+str(e.get('description',''))).casefold()
+    return {'categories':{c:status([e for e in events if e.get('category')==c]) for c in p.preferred_categories},
+            'keywords':{k:status([e for e in events if k in text(e)]) for k in p.keywords},
+            'search_truncated':truncated,'retrieved_count':len(events)}
+
+
+def coverage_warnings(cov,multi_category):
+    out=[];n=cov['retrieved_count']
+    scope=(f'among the {n} events retrieved (the search stopped at the page limit, so later events may exist)'
+           if cov['search_truncated'] else f'among the {n} events the provider returned for this date, window and radius')
+    for kind,items in (('category',cov['categories']),('keyword',cov['keywords'])):
+        for name,e in items.items():
+            label=f'"{name}" {kind}'
+            if e['status'] in ('not_retrieved','not_retrieved_search_truncated'):
+                out.append(f'No match for the {label} {scope}; it is not represented in this plan.')
+            elif e['status']=='none_fit_constraints':
+                main=', '.join(e.get('main_reasons',{})) or 'constraints'
+                out.append(f'{e["retrieved"]} event(s) matched the {label}, but none fit your constraints (mainly: {main}).')
+            elif e['status']=='not_selected' and (kind=='keyword' or multi_category):
+                out.append(f'Events matching the {label} were available but other events were chosen.')
+    if multi_category and any(e['status']!='selected' for e in cov['categories'].values()):
+        out.append('Selected categories are alternatives: the planner does not guarantee one event per category or any order between them.')
+    return out
+
+
 def build_plan(request,events,source,now=None):
     now=now or utc_now()
     c=request.constraints;p=request.preferences
@@ -144,10 +208,13 @@ def build_plan(request,events,source,now=None):
                            'price':price,'score':score,'keyword_hits':hits})
     # A transparent heuristic, not an optimal schedule or live route calculation.
     candidates.sort(key=lambda x:(-x['score'],x['end'],x['start'],x['event']['id']))
-    chosen=[];unselected=[];known_subtotal=Decimal('0')
+    chosen=[];unselected=[];known_subtotal=Decimal('0');shows={}
     budget=money(c.ticket_budget_usd) if c.ticket_budget_usd is not None else None
     for item in candidates:
-        reason=None
+        reason=None;key=show_key(item['event'])
+        if key is not None and key in shows:
+            unselected.append({'event_id':item['event']['id'],'reason':'same_show_other_time',
+                               'same_show_as':shows[key]['event']['id']});continue
         if len(chosen)>=cap:reason='pace_or_event_limit'
         elif item['price'] is not None and budget is not None and known_subtotal+item['price']>budget:reason='combined_ticket_budget'
         elif any(not (item['end']+timedelta(minutes=buffer)<=old['start'] or
@@ -155,8 +222,10 @@ def build_plan(request,events,source,now=None):
         if reason:
             unselected.append({'event_id':item['event']['id'],'reason':reason});continue
         chosen.append(item)
+        if key is not None:shows[key]=item
         if item['price'] is not None:known_subtotal+=item['price']
     chosen.sort(key=lambda x:(x['start'],x['event']['id']))
+    by_id={x['event']['id']:x for x in candidates}
     items=[]
     for index,item in enumerate(chosen):
         items.append({'event_id':item['event']['id'],'title':item['event']['title'],
@@ -164,6 +233,10 @@ def build_plan(request,events,source,now=None):
             'planned_end':item['end'].astimezone(NY).isoformat(),
             'end_time_estimated':item['estimated'],'venue':item['event'].get('venue'),
             'source_url':item['event'].get('source_url'),'matched_keywords':item['keyword_hits'],
+            'address':item['event'].get('address'),'latitude':item['event'].get('latitude'),
+            'longitude':item['event'].get('longitude'),
+            'other_showtimes':[{'event_id':x['event_id'],'start_local':by_id[x['event_id']]['event'].get('start_local')}
+                               for x in unselected if x.get('same_show_as')==item['event']['id']],
             'selection_score':item['score'],
             'gap_from_previous_minutes':round((item['start']-chosen[index-1]['end']).total_seconds()/60,2) if index else None})
     all_prices_verified=bool(chosen) and all(x['price'] is not None for x in chosen)
@@ -171,7 +244,8 @@ def build_plan(request,events,source,now=None):
     unique=len({i['event_id'] for i in items})==len(items)
     time_ok=all(begin<=x['start']<x['end']<=finish and x['start']>=now for x in chosen)
     buffer_ok=all(a['end']+timedelta(minutes=buffer)<=b['start'] for a,b in zip(chosen,chosen[1:]))
-    assert unique and time_ok and buffer_ok
+    in_categories=all(x['event'].get('category') in p.preferred_categories for x in chosen)
+    assert unique and time_ok and buffer_ok and in_categories
     if c.strict_budget:assert not chosen or (all_prices_verified and budget is not None and known_subtotal<=budget)
     ids=[i['event_id'] for i in items]
     itinerary={'event_ids':ids,'items':items,
@@ -190,6 +264,13 @@ def build_plan(request,events,source,now=None):
     if source.get('search_truncated'):warnings.append('The candidate page limit was reached; later provider results may be missing.')
     if not c.strict_budget:warnings.append('Unknown ticket prices are permitted. This plan does not guarantee budget compliance.')
     if any(x['estimated'] for x in chosen):warnings.append('Some end times are estimates, not source-confirmed durations.')
+    coverage=preference_coverage(p,list({e.get('id'):e for e in events}.values()),eligible,chosen,rejected,source)
+    warnings.extend(coverage_warnings(coverage,len(p.preferred_categories)>1))
+    no_hit=[x for x in chosen if p.keywords and not x['keyword_hits']]
+    if no_hit:
+        coverage['selected_without_keyword_match']=[x['event']['id'] for x in no_hit]
+        warnings.append(f'{len(no_hit)} of the {len(chosen)} selected events match none of your keywords '
+                        f'({", ".join(p.keywords)}); they only fill remaining time within your selected categories.')
     if not chosen:warnings.append('No itinerary could be formed from the retrieved eligible records. Review rejection counts or relax constraints; no events were invented.')
     if source.get('cached_pages',0):warnings.append('Some provider results came from the five-minute cache.')
     if c.strict_budget and not chosen and any('price_not_verified' in x['reasons'] for x in rejected):
@@ -201,7 +282,7 @@ def build_plan(request,events,source,now=None):
     return {'status':'ok' if chosen else 'empty','request':request.model_dump(mode='json'),
         'source':source,'eligible_events':eligible,'validated_itinerary':itinerary,
         'rejected_events':rejected,'rejection_counts':dict(Counter(reason for x in rejected for reason in x['reasons'])),
-        'unselected_events':unselected,'warnings':warnings,'llm_context':llm,
+        'unselected_events':unselected,'preference_coverage':coverage,'warnings':warnings,'llm_context':llm,
         'generated_at':utc_now().isoformat()}
 
 
@@ -222,7 +303,19 @@ def create_plan(request:PlanRequest,events:EventService=Depends(get_event_servic
             if event['id'] not in seen:candidates.append(event);seen.add(event['id'])
         more=data['has_more']
         if not more:break
-    source={'provider':'PredictHQ','pages':pages,'retrieved_count':len(candidates),
+    keyword_pages=[]
+    if more:
+        # The page cap can cut off later events; look up each stated keyword directly (one page each).
+        for word in request.preferences.keywords[:3]:
+            data=events.search(request.constraints.date,request.preferences.preferred_categories,word,
+                request.radius_km,50,0,available_start=request.constraints.available_start,
+                available_end=request.constraints.available_end)
+            added=0
+            for event in data['events']:
+                if event['id'] not in seen:candidates.append(event);seen.add(event['id']);added+=1
+            keyword_pages.append({'keyword':word,'returned_count':data['returned_count'],'added':added,
+                                  'cached':data['cached'],'fetched_at':data['fetched_at']})
+    source={'provider':'PredictHQ','pages':pages,'keyword_pages':keyword_pages,'retrieved_count':len(candidates),
         'cached_pages':sum(p['cached'] for p in pages),'search_truncated':more,
         'candidate_scope':'Active events starting in the selected local time window, within radius; capped pages, not all city events.'}
     # Evaluate against the current clock after retrieval, too.

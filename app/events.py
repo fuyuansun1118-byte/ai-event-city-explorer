@@ -37,6 +37,10 @@ class Event(BaseModel):
     source: str = 'PredictHQ'
     source_event_id: str
     source_url: str | None
+    # PredictHQ entity IDs (None when the source has none). series_id groups performances of the same
+    # recurring show ("event-group" entity); venue_id identifies the venue entity.
+    series_id: str | None = None
+    venue_id: str | None = None
 
 
 class SearchResult(BaseModel):
@@ -95,6 +99,7 @@ def normalize_event(row, day, categories):
         except (ValueError,TypeError):lon=lat=None
     entities=row.get('entities') if isinstance(row.get('entities'),list) else []
     venue=next((e for e in entities if isinstance(e,dict) and e.get('type')=='venue'),{})
+    group=next((e for e in entities if isinstance(e,dict) and e.get('type')=='event-group'),{})
     address=geo.get('address') if isinstance(geo.get('address'),dict) else {}
     source_url=row.get('url')
     try:
@@ -109,7 +114,9 @@ def normalize_event(row, day, categories):
         start_local=start.isoformat(),end_local=end.isoformat() if end else None,
         venue=venue.get('name'),address=address.get('formatted_address') or venue.get('formatted_address'),
         latitude=lat,longitude=lon,time_confidence=confidence,
-        source_event_id=row['id'],source_url=source_url).model_dump()
+        source_event_id=row['id'],source_url=source_url,
+        series_id=group.get('entity_id') if isinstance(group.get('entity_id'),str) else None,
+        venue_id=venue.get('entity_id') if isinstance(venue.get('entity_id'),str) else None).model_dump()
 
 
 class EventService:
