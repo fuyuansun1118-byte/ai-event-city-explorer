@@ -1,0 +1,93 @@
+{
+ "note": "Sanitized Docker verification: HTTP status, timings, counts and versions only. No keys, model text, event titles or IDs.",
+ "public_deployment": {
+  "checked_at_utc": "2026-12-11T00:26:40.006435+00:00",
+  "base_url": "https://ai-event-city-explorer.onrender.com",
+  "event_date": "2026-12-12",
+  "steps": [
+   {
+    "step": "health",
+    "endpoint": "/health",
+    "http": 200,
+    "passed": true,
+    "latency_ms": 38
+   },
+   {
+    "step": "deploy_status",
+    "endpoint": "/deploy/status",
+    "http": 200,
+    "passed": true,
+    "latency_ms": 33
+   },
+   {
+    "step": "config",
+    "endpoint": "/config/status",
+    "http": 200,
+    "passed": true,
+    "latency_ms": 33
+   },
+   {
+    "step": "llm_version",
+    "endpoint": "/llm/version",
+    "http": 200,
+    "passed": true,
+    "latency_ms": 34
+   },
+   {
+    "step": "events",
+    "endpoint": "/events?date=2026-12-12&category=concerts&limit=10",
+    "http": 200,
+    "passed": true,
+    "latency_ms": 484
+   },
+   {
+    "step": "llm_preferences",
+    "endpoint": "/llm/preferences",
+    "http": 200,
+    "passed": true,
+    "latency_ms": 2126
+   },
+   {
+    "step": "plan",
+    "endpoint": "/plan",
+    "http": 200,
+    "passed": true,
+    "latency_ms": 2097
+   },
+   {
+    "step": "llm_explanations",
+    "endpoint": "/llm/explanations",
+    "http": 200,
+    "passed": true,
+    "latency_ms": 4601
+   }
+  ],
+  "counts": {
+   "events_returned": 10,
+   "plan_status": "ok",
+   "plan_selected": 2
+  },
+  "model_returned": "gpt-4.1-mini-2025-04-14",
+  "prompt_versions": {
+   "preferences": "d56bd5eba14370b1",
+   "explanations": "5481fe0c7886375f"
+  },
+  "postprocess_version": "c05fba5ed335cb20",
+  "passed": true,
+  "deployment": {
+   "commit": "5101be670be0adda6baf4ed231f67e9b0dab89d5",
+   "event_source": "live_predicthq",
+   "llm_mode": "openai",
+   "cors_allow_origins": [],
+   "cors_allow_origin_regex": null,
+   "rate_limit_enabled": true,
+   "rate_limits_per_minute": {
+    "llm": 6,
+    "plan": 12,
+    "events": 20
+   },
+   "llm_daily_request_limit": 300,
+   "access_token_required": false
+  }
+ }
+}
