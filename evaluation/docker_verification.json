@@ -1,7 +1,7 @@
 {
  "note": "Sanitized Docker verification: HTTP status, timings, counts and versions only. No keys, model text, event titles or IDs.",
  "live_mode": {
-  "checked_at_utc": "2026-12-11T00:14:00.949238+00:00",
+  "checked_at_utc": "2026-12-11T03:24:20.004450+00:00",
   "base_url": "http://localhost:8000",
   "event_date": "2026-12-12",
   "steps": [
@@ -10,7 +10,7 @@
     "endpoint": "/health",
     "http": 200,
     "passed": true,
-    "latency_ms": 1
+    "latency_ms": 2
    },
    {
     "step": "config",
@@ -24,35 +24,35 @@
     "endpoint": "/llm/version",
     "http": 200,
     "passed": true,
-    "latency_ms": 3
+    "latency_ms": 4
    },
    {
     "step": "events",
     "endpoint": "/events?date=2026-12-12&category=concerts&limit=10",
     "http": 200,
     "passed": true,
-    "latency_ms": 724
+    "latency_ms": 522
    },
    {
     "step": "llm_preferences",
     "endpoint": "/llm/preferences",
     "http": 200,
     "passed": true,
-    "latency_ms": 2254
+    "latency_ms": 1073
    },
    {
     "step": "plan",
     "endpoint": "/plan",
     "http": 200,
     "passed": true,
-    "latency_ms": 2626
+    "latency_ms": 1807
    },
    {
     "step": "llm_explanations",
     "endpoint": "/llm/explanations",
     "http": 200,
     "passed": true,
-    "latency_ms": 3675
+    "latency_ms": 4093
    },
    {
     "step": "streamlit_ui",
@@ -80,23 +80,23 @@
    "host": "Darwin arm64",
    "images": [
     {
-     "ContainerName": "ai-event-city-explorer-api-1",
-     "Repository": "ai-event-city-explorer-api",
-     "Tag": "latest",
-     "ID": "sha256:1c6bde013ee613519a94ba87e2d605cf103506e2e2c560d958bfe365fc27795d"
-    },
-    {
      "ContainerName": "ai-event-city-explorer-ui-1",
      "Repository": "ai-event-city-explorer-ui",
      "Tag": "latest",
-     "ID": "sha256:10dbd2a086382eb0364ef867ca6442250d885254b8ac2197cfafc2c811a0e237"
+     "ID": "sha256:2a5893e2c7e4b9cf75d0062db5eb51940e763ff11bc565975e64e23316bac695"
+    },
+    {
+     "ContainerName": "ai-event-city-explorer-api-1",
+     "Repository": "ai-event-city-explorer-api",
+     "Tag": "latest",
+     "ID": "sha256:660f045b7d93d369777c6809b81bb92d8cb0887e17a8175dbf6d5437d84f5c7e"
     }
    ],
    "services": [
     {
      "Service": "api",
      "State": "running",
-     "Status": "Up 9 seconds",
+     "Status": "Up 11 seconds",
      "Publishers": [
       {
        "URL": "0.0.0.0",
@@ -115,7 +115,7 @@
     {
      "Service": "ui",
      "State": "running",
-     "Status": "Up 9 seconds",
+     "Status": "Up 11 seconds",
      "Publishers": [
       {
        "URL": "0.0.0.0",
@@ -132,8 +132,8 @@
      ]
     }
    ],
-   "git_commit": "5101be670be0adda6baf4ed231f67e9b0dab89d5",
-   "git_dirty": false
+   "git_commit": "1f329d090b87dd77124441068d7d2ea6cfa9284c",
+   "git_dirty": true
   }
  },
  "experiment_mode_reproduction": {
