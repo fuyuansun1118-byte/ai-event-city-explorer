@@ -1,7 +1,7 @@
 {
  "note": "Sanitized Docker verification: HTTP status, timings, counts and versions only. No keys, model text, event titles or IDs.",
  "public_deployment": {
-  "checked_at_utc": "2026-12-11T00:26:40.006435+00:00",
+  "checked_at_utc": "2026-12-11T00:32:44.833953+00:00",
   "base_url": "https://ai-event-city-explorer.onrender.com",
   "event_date": "2026-12-12",
   "steps": [
@@ -10,56 +10,64 @@
     "endpoint": "/health",
     "http": 200,
     "passed": true,
-    "latency_ms": 38
+    "latency_ms": 134
    },
    {
     "step": "deploy_status",
     "endpoint": "/deploy/status",
     "http": 200,
     "passed": true,
-    "latency_ms": 33
+    "latency_ms": 38
+   },
+   {
+    "step": "cors_preflight",
+    "endpoint": "/llm/preferences",
+    "origin": "https://id-preview--test.lovable.app",
+    "http": 200,
+    "passed": true,
+    "latency_ms": 31
    },
    {
     "step": "config",
     "endpoint": "/config/status",
     "http": 200,
     "passed": true,
-    "latency_ms": 33
+    "latency_ms": 35
    },
    {
     "step": "llm_version",
     "endpoint": "/llm/version",
     "http": 200,
     "passed": true,
-    "latency_ms": 34
+    "latency_ms": 33
    },
    {
     "step": "events",
     "endpoint": "/events?date=2026-12-12&category=concerts&limit=10",
     "http": 200,
     "passed": true,
-    "latency_ms": 484
+    "latency_ms": 969
    },
    {
     "step": "llm_preferences",
     "endpoint": "/llm/preferences",
     "http": 200,
     "passed": true,
-    "latency_ms": 2126
+    "latency_ms": 1837
    },
    {
     "step": "plan",
     "endpoint": "/plan",
     "http": 200,
     "passed": true,
-    "latency_ms": 2097
+    "latency_ms": 2349
    },
    {
     "step": "llm_explanations",
     "endpoint": "/llm/explanations",
     "http": 200,
     "passed": true,
-    "latency_ms": 4601
+    "latency_ms": 5198
    }
   ],
   "counts": {
@@ -75,11 +83,11 @@
   "postprocess_version": "c05fba5ed335cb20",
   "passed": true,
   "deployment": {
-   "commit": "5101be670be0adda6baf4ed231f67e9b0dab89d5",
+   "commit": "ec5b0d47aff24139cbc1c65032ff7df349bc8e99",
    "event_source": "live_predicthq",
    "llm_mode": "openai",
    "cors_allow_origins": [],
-   "cors_allow_origin_regex": null,
+   "cors_allow_origin_regex": "https://([a-z0-9-]+\\.)?(lovable\\.app|lovable\\.dev|lovableproject\\.com)",
    "rate_limit_enabled": true,
    "rate_limits_per_minute": {
     "llm": 6,
